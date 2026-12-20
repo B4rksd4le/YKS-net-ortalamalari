@@ -16,6 +16,40 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #000000; }
     ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+
+    /* Döndürmeli Çark (Wheel) */
+    .wheel-wrap {
+      position: relative;
+      height: 156px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .wheel-wrap::-webkit-scrollbar { display: none; }
+    .wheel-pad { height: 58px; }
+    .wheel-item {
+      height: 40px;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .wheel-band {
+      pointer-events: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 58px;
+      height: 40px;
+      border-top: 1px solid #a21919;
+      border-bottom: 1px solid #a21919;
+      background: rgba(162, 25, 25, 0.14);
+    }
   </style>
 </head>
 <body class="bg-black text-white min-h-screen flex flex-col">
@@ -23,19 +57,14 @@
   <!-- ÜST BAR -->
   <header class="bg-black border-b border-zinc-800 sticky top-0 z-30 h-14 px-4 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <button onclick="toggleDrawer()" class="p-2 rounded-lg hover:bg-zinc-900 text-white" title="Menü">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
       <div>
         <h1 class="font-bold text-brand text-base leading-tight">YKS Net Takip</h1>
         <p id="activeSubtitle" class="text-xs text-white/80">TYT Genel Deneme</p>
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="exportData()" class="hidden sm:inline-flex text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-white hover:bg-zinc-900 font-medium">Yedekle</button>
-      <label class="hidden sm:inline-flex text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-white hover:bg-zinc-900 font-medium cursor-pointer">
+      <button onclick="exportData()" class="text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-white hover:bg-zinc-900 font-medium">Yedekle</button>
+      <label class="text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-white hover:bg-zinc-900 font-medium cursor-pointer">
         Yükle <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
       </label>
       <button onclick="toggleAI()" class="text-xs px-3.5 py-1.5 rounded-lg bg-brand text-white font-semibold flex items-center gap-1.5 transition">
@@ -44,7 +73,19 @@
     </div>
   </header>
 
-  <!-- SOL ÜST 3 ÇİZGİ MENÜ -->
+  <!-- SOL ALT 3 ÇİZGİ MENÜ DÜĞMESİ -->
+  <button
+    onclick="toggleDrawer()"
+    aria-label="Menü"
+    title="Menü"
+    class="fixed bottom-5 left-5 z-30 w-12 h-12 rounded-full bg-brand text-white border border-zinc-700 shadow-2xl flex items-center justify-center active:scale-95 transition"
+  >
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+  </button>
+
+  <!-- SOL ÇEKMECE MENÜ -->
   <div id="drawerOverlay" onclick="toggleDrawer()" class="fixed inset-0 bg-black/75 z-40 hidden"></div>
   <aside id="drawer" class="fixed top-0 left-0 h-full w-72 bg-black border-r border-zinc-800 z-50 transform -translate-x-full transition-transform duration-200 flex flex-col">
     <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
@@ -64,14 +105,15 @@
   </aside>
 
   <!-- ANA İÇERİK -->
-  <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative">
+  <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative pb-20">
     <main class="flex-1 p-4 space-y-4 overflow-x-hidden">
       <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3"></div>
-      <div id="mainContent" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start"></div>
+      <div id="mainContent" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"></div>
     </main>
 
-    <!-- SAĞ AÇILIR KAPANIR AI PANELİ -->
-    <aside id="aiPanel" class="hidden fixed lg:sticky right-0 top-14 z-40 flex-col w-full sm:w-96 h-[calc(100vh-3.5rem)] bg-black border-l border-zinc-800">
+    <!-- SAĞ AÇILIR KAPANIR AI PANELİ (OVERLAY) -->
+    <div id="aiOverlay" onclick="toggleAI()" class="fixed inset-0 bg-black/60 z-30 hidden"></div>
+    <aside id="aiPanel" class="hidden fixed right-0 top-14 z-40 flex-col w-full sm:w-96 h-[calc(100vh-3.5rem)] bg-black border-l border-zinc-800 shadow-2xl">
       <div class="p-3.5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950">
         <div>
           <h2 class="font-bold text-brand text-sm">AI Asistan</h2>
@@ -106,6 +148,29 @@
         <button id="aiSendBtn" type="submit" class="bg-brand text-white text-xs font-semibold px-3 py-2 rounded-lg">Gönder</button>
       </form>
     </aside>
+  </div>
+
+  <!-- DÖNDÜRMELİ ÇARK (WHEEL) MODAL -->
+  <div id="wheelModal" onclick="if(event.target===this)closeWheel()" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-zinc-950 border border-brand rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <div id="wheelTitle" class="text-sm font-bold text-brand">Seçim</div>
+          <div id="wheelSub" class="text-[11px] text-white/70">Çarkı kaydırıp seç</div>
+        </div>
+        <button onclick="closeWheel()" class="text-white/70 hover:text-white px-2 py-1">✕</button>
+      </div>
+
+      <div class="relative rounded-xl bg-black border border-zinc-800 overflow-hidden">
+        <div class="wheel-band"></div>
+        <div id="wheelList" class="wheel-wrap" onscroll="onWheelScroll()"></div>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="applyWheelValue(0)" class="px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-white text-xs font-semibold">Sıfırla</button>
+        <button type="button" onclick="confirmWheel()" class="flex-1 py-2 rounded-lg bg-brand text-white text-xs font-bold">Onayla</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -245,15 +310,17 @@
       activeId: "tyt_genel",
       draftDate: new Date().toISOString().slice(0, 10),
       showDatePresets: false,
-      draft: {}, // subId -> { d: 0, y: 0 }
-      picker: null, // { sid, field: 'd' | 'y' }
+      draft: {},
       draftTopics: {},
       activeTopicSub: null,
       aiOpen: false,
+      wheel: null, // { sid, field, maxSelectable, value }
       messages: [
         { role: "ai", text: "Merhaba! Ben senin AI asistanınım. Netlerini analiz edebilir, çalışma planı çıkarabilir ve API anahtarı eklersen keyfi sorularını da yanıtlayabilirim." }
       ]
     };
+
+    let wheelScrollTimer = null;
 
     function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.exams)); }
     function getSub(id) { return SUBJECTS.find(s => s.id === id); }
@@ -271,8 +338,10 @@
     function toggleAI() {
       state.aiOpen = !state.aiOpen;
       const p = document.getElementById("aiPanel");
+      const o = document.getElementById("aiOverlay");
       p.classList.toggle("hidden", !state.aiOpen);
       p.classList.toggle("flex", state.aiOpen);
+      o.classList.toggle("hidden", !state.aiOpen);
       updateApiLabel();
     }
 
@@ -307,7 +376,7 @@
       state.activeId = id;
       state.draft = {};
       state.draftTopics = {};
-      state.picker = null;
+      state.wheel = null;
       state.showDatePresets = false;
       if (mode === "exam") {
         const et = getExamType(id);
@@ -364,47 +433,81 @@
       renderStatsAndMain();
     }
 
-    function openPicker(sid, field) {
-      state.activeTopicSub = sid;
-      if (state.picker && state.picker.sid === sid && state.picker.field === field) {
-        state.picker = null;
-      } else {
-        state.picker = { sid, field };
-      }
-      renderStatsAndMain();
-    }
-
-    function selectPickerValue(sid, field, val) {
+    function openWheel(sid, field) {
       const s = getSub(sid);
       if (!state.draft[sid]) state.draft[sid] = { d: 0, y: 0 };
       const other = field === "d" ? state.draft[sid].y : state.draft[sid].d;
-      state.draft[sid][field] = Math.max(0, Math.min(s.max - other, val));
-      state.picker = null;
+      const maxSelectable = Math.max(0, s.max - other);
+      const val = Math.min(maxSelectable, state.draft[sid][field] || 0);
+
+      state.activeTopicSub = sid;
+      state.wheel = { sid, field, maxSelectable, value: val };
+
+      document.getElementById("wheelTitle").textContent = `${s.name} — ${field === "d" ? "Doğru" : "Yanlış"}`;
+      document.getElementById("wheelSub").textContent = `Toplam ${s.max} soru (en fazla ${maxSelectable})`;
+
+      const list = document.getElementById("wheelList");
+      const items = Array.from({ length: maxSelectable + 1 }, (_, i) => i);
+      list.innerHTML = `<div class="wheel-pad"></div>` + items.map(n => `
+        <div data-val="${n}" onclick="scrollWheelTo(${n})" class="wheel-item ${n === val ? 'text-brand' : 'text-white/75'}">${n}</div>
+      `).join("") + `<div class="wheel-pad"></div>`;
+
+      const modal = document.getElementById("wheelModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      requestAnimationFrame(() => {
+        list.scrollTop = val * 40;
+      });
+    }
+
+    function scrollWheelTo(n) {
+      const list = document.getElementById("wheelList");
+      list.scrollTo({ top: n * 40, behavior: "smooth" });
+      if (state.wheel) state.wheel.value = n;
+      highlightWheelItem(n);
+    }
+
+    function highlightWheelItem(n) {
+      document.querySelectorAll("#wheelList .wheel-item").forEach(el => {
+        const v = Number(el.dataset.val);
+        el.className = `wheel-item ${v === n ? 'text-brand scale-110' : 'text-white/60'}`;
+      });
+    }
+
+    function onWheelScroll() {
+      if (!state.wheel) return;
+      const list = document.getElementById("wheelList");
+      const n = Math.max(0, Math.min(state.wheel.maxSelectable, Math.round(list.scrollTop / 40)));
+      state.wheel.value = n;
+      highlightWheelItem(n);
+      clearTimeout(wheelScrollTimer);
+      wheelScrollTimer = setTimeout(() => {
+        list.scrollTo({ top: n * 40, behavior: "smooth" });
+      }, 90);
+    }
+
+    function applyWheelValue(val) {
+      if (!state.wheel) return;
+      const { sid, field } = state.wheel;
+      state.draft[sid][field] = val;
+      closeWheel();
       renderStatsAndMain();
     }
 
-    function renderPickerBox(sid, field) {
-      const s = getSub(sid);
-      const cur = state.draft[sid] || { d: 0, y: 0 };
-      const other = field === "d" ? cur.y : cur.d;
-      const maxSelectable = Math.max(0, s.max - other);
-      const currentVal = cur[field];
-      const nums = Array.from({ length: maxSelectable + 1 }, (_, i) => i);
+    function confirmWheel() {
+      if (!state.wheel) return;
+      const { sid, field, value } = state.wheel;
+      state.draft[sid][field] = value;
+      closeWheel();
+      renderStatsAndMain();
+    }
 
-      return `
-        <div class="mt-1.5 p-2.5 rounded-lg bg-zinc-950 border border-brand">
-          <div class="flex items-center justify-between text-[11px] mb-2">
-            <span class="font-semibold text-brand">${s.name} — ${field === 'd' ? 'Doğru' : 'Yanlış'} Seç (Max ${maxSelectable} / ${s.max} soru)</span>
-            <button type="button" onclick="state.picker=null;renderStatsAndMain()" class="text-white/70 hover:text-white">Kapat ✕</button>
-          </div>
-          <div class="flex flex-wrap gap-1 max-h-36 overflow-y-auto">
-            ${nums.map(n => `
-              <button type="button" onclick="selectPickerValue('${sid}','${field}',${n})"
-                class="min-w-[34px] px-2 py-1 rounded text-xs font-bold border ${currentVal === n ? 'bg-brand text-white border-brand' : 'bg-black text-white border-zinc-700 hover:border-brand'}">${n}</button>
-            `).join("")}
-          </div>
-        </div>
-      `;
+    function closeWheel() {
+      state.wheel = null;
+      const modal = document.getElementById("wheelModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
     function renderStatsAndMain() {
@@ -423,7 +526,6 @@
         const groupedTopics = getGroupedTopics(list, et.subs);
         const totalY = list.reduce((a, e) => a + e.totalY, 0);
 
-        // Otomatik boşlar genel istatistiklere AKTARILMAZ
         statsGrid.innerHTML = [
           ["Ortalama Net", avg], ["Son Deneme", last], ["En Yüksek", best],
           ["Deneme Sayısı", list.length], ["Toplam Yanlış", totalY]
@@ -439,11 +541,11 @@
 
         main.innerHTML = `
           <!-- SOL: DERSLERE AYRILMIŞ KONU Y/B -->
-          <div class="xl:col-span-3 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+          <div class="lg:col-span-3 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
             <h3 class="font-bold text-sm text-brand mb-3">Konu Bazlı Y/B (${et.name})</h3>
             ${groupedTopics.length === 0
               ? `<p class="text-xs text-white/60">Bu deneme dosyasında henüz konu bazlı yanlış/boş kaydı yok.</p>`
-              : `<div class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+              : `<div class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
                   ${groupedTopics.map(g => `
                     <div class="border border-zinc-800 rounded-lg p-2.5 bg-black">
                       <div class="text-xs font-bold text-brand mb-2">${g.subName}</div>
@@ -465,7 +567,7 @@
           </div>
 
           <!-- ORTA: DENEME GİRİŞİ + GEÇMİŞ -->
-          <div class="xl:col-span-5 space-y-4">
+          <div class="lg:col-span-5 space-y-4">
             <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
               <h3 class="font-bold text-sm text-brand mb-3">Yeni Deneme Girişi (${et.name})</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
@@ -488,23 +590,19 @@
                   const cur = state.draft[sid] || { d: 0, y: 0 };
                   const autoB = Math.max(0, s.max - cur.d - cur.y);
                   const net = calcNet(cur.d, cur.y);
-                  const isOpenD = state.picker && state.picker.sid === sid && state.picker.field === "d";
-                  const isOpenY = state.picker && state.picker.sid === sid && state.picker.field === "y";
                   return `
                     <div class="bg-black p-2 rounded-lg border ${activeSub === sid ? 'border-brand' : 'border-zinc-800'}">
                       <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
                         <div class="col-span-4 font-medium text-white cursor-pointer" onclick="setActiveTopicSub('${sid}')">${s.name} <span class="text-[10px] text-white/60">(${s.max}s)</span></div>
                         <div class="col-span-2">
-                          <button type="button" onclick="openPicker('${sid}','d')" class="w-full py-1 rounded font-bold border ${isOpenD ? 'bg-brand text-white border-brand' : 'bg-zinc-950 text-white border-zinc-700 hover:border-brand'}">${cur.d}D</button>
+                          <button type="button" onclick="openWheel('${sid}','d')" class="w-full py-1.5 rounded font-bold border bg-zinc-950 text-white border-zinc-700 hover:border-brand active:bg-brand">${cur.d}D</button>
                         </div>
                         <div class="col-span-2">
-                          <button type="button" onclick="openPicker('${sid}','y')" class="w-full py-1 rounded font-bold border ${isOpenY ? 'bg-brand text-white border-brand' : 'bg-zinc-950 text-brand border-brand hover:bg-zinc-900'}">${cur.y}Y</button>
+                          <button type="button" onclick="openWheel('${sid}','y')" class="w-full py-1.5 rounded font-bold border bg-zinc-950 text-brand border-brand hover:bg-zinc-900 active:bg-brand active:text-white">${cur.y}Y</button>
                         </div>
                         <div class="col-span-2 text-center text-white/70 font-semibold" title="Otomatik Boş (istatistiklere dahil değil)">${autoB}B</div>
                         <div class="col-span-2 text-right font-bold text-brand">${net}N</div>
                       </div>
-                      ${isOpenD ? renderPickerBox(sid, "d") : ""}
-                      ${isOpenY ? renderPickerBox(sid, "y") : ""}
                     </div>
                   `;
                 }).join("")}
@@ -542,14 +640,14 @@
           </div>
 
           <!-- SAĞ: KONU SEÇİMİ -->
-          <div class="xl:col-span-4 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+          <div class="lg:col-span-4 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
             <h3 class="font-bold text-sm text-brand mb-2">Yanlış / Boş Konu Seçimi</h3>
             <div class="flex flex-wrap gap-1 mb-3">
               ${et.subs.map(sid => `
                 <button onclick="setActiveTopicSub('${sid}')" class="text-[11px] px-2 py-1 rounded-md font-medium border ${activeSub === sid ? 'bg-brand text-white border-brand' : 'bg-black text-white border-zinc-700 hover:bg-zinc-900'}">${getSub(sid).name.replace('TYT ','').replace('AYT ','')}</button>
               `).join("")}
             </div>
-            <div class="space-y-1.5 max-h-[500px] overflow-y-auto pr-1">
+            <div class="space-y-1.5 max-h-[540px] overflow-y-auto pr-1">
               ${(TOPICS[activeSub] || []).map(t => {
                 const tv = (state.draftTopics[activeSub] && state.draftTopics[activeSub][t]) || { y: 0, b: 0 };
                 const esc = t.replace(/'/g, "\\'");
@@ -592,7 +690,7 @@
 
         const items = groupedTopics[0]?.items || [];
         main.innerHTML = `
-          <div class="xl:col-span-6 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+          <div class="lg:col-span-6 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
             <h3 class="font-bold text-sm text-brand mb-3">${s.name} Genel Konu Bazlı Y/B (En Çok Yanlış → En Az)</h3>
             ${items.length === 0
               ? `<p class="text-xs text-white/60">Bu derse ait henüz konu bazlı yanlış/boş kaydı yok.</p>`
@@ -609,7 +707,7 @@
                 </div>`
             }
           </div>
-          <div class="xl:col-span-6 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+          <div class="lg:col-span-6 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
             <h3 class="font-bold text-sm text-brand mb-3">Bu Dersin Tüm Deneme Geçmişi</h3>
             ${entries.length === 0
               ? `<p class="text-xs text-white/60">Henüz kayıt bulunmuyor.</p>`
@@ -662,7 +760,6 @@
         const d = Math.min(s.max, cur.d || 0);
         const y = Math.min(s.max - d, cur.y || 0);
         const net = calcNet(d, y);
-        // Otomatik boş genel istatistiklere aktarılmaz
         subjects[sid] = { d, y, net };
         totalD += d; totalY += y; totalNet += net;
       });
@@ -676,7 +773,7 @@
       save();
       state.draft = {};
       state.draftTopics = {};
-      state.picker = null;
+      state.wheel = null;
       et.subs.forEach(s => { state.draft[s] = { d: 0, y: 0 }; state.draftTopics[s] = {}; });
       render();
     }
