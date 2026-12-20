@@ -50,6 +50,12 @@
       border-bottom: 1px solid #a21919;
       background: rgba(162, 25, 25, 0.14);
     }
+
+    /* iPad / Split View AI Panel Yüksekliği */
+    #aiPanel {
+      height: calc(100dvh - 3.5rem);
+      max-height: calc(100dvh - 3.5rem);
+    }
   </style>
 </head>
 <body class="bg-black text-white min-h-screen flex flex-col">
@@ -113,8 +119,8 @@
 
     <!-- SAĞ AÇILIR KAPANIR AI PANELİ (OVERLAY) -->
     <div id="aiOverlay" onclick="toggleAI()" class="fixed inset-0 bg-black/60 z-30 hidden"></div>
-    <aside id="aiPanel" class="hidden fixed right-0 top-14 z-40 flex-col w-full sm:w-96 h-[calc(100vh-3.5rem)] bg-black border-l border-zinc-800 shadow-2xl">
-      <div class="p-3.5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950">
+    <aside id="aiPanel" class="hidden fixed right-0 top-14 z-40 flex-col w-full sm:w-96 min-h-0 bg-black border-l border-zinc-800 shadow-2xl overflow-hidden">
+      <div class="shrink-0 p-3.5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950">
         <div>
           <h2 class="font-bold text-brand text-sm">AI Asistan</h2>
           <p id="aiModeLabel" class="text-[11px] text-white/70">Yerel mod (API anahtarı ekleyebilirsin)</p>
@@ -125,7 +131,7 @@
         </div>
       </div>
 
-      <div id="apiSettingsBox" class="hidden p-3 bg-zinc-950 border-b border-zinc-800 space-y-2 text-xs">
+      <div id="apiSettingsBox" class="shrink-0 hidden p-3 bg-zinc-950 border-b border-zinc-800 space-y-2 text-xs">
         <div class="font-semibold text-brand">Gerçek Yapay Zeka (Gemini API)</div>
         <p class="text-white/70 text-[11px]">Keyfi sorulara cevap ve derin analiz için Gemini API anahtarını buraya yapıştır (sadece tarayıcında saklanır):</p>
         <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full bg-black border border-zinc-700 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand" />
@@ -135,17 +141,17 @@
         </div>
       </div>
 
-      <div id="aiMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs"></div>
+      <div id="aiMessages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 space-y-3 text-xs"></div>
 
-      <div class="p-2 border-t border-zinc-800 flex flex-wrap gap-1.5 bg-zinc-950">
+      <div class="shrink-0 p-2 border-t border-zinc-800 flex flex-wrap gap-1.5 bg-zinc-950">
         <button onclick="askQuick('En çok yanlış yaptığım konular neler?')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">En çok yanlış?</button>
         <button onclick="askQuick('Genel net ortalamam nasıl?')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">Ortalamalarım</button>
         <button onclick="askQuick('Bana bu hafta için çalışma planı yap')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">Çalışma planı</button>
       </div>
 
-      <form onsubmit="handleAIChat(event)" class="p-3 border-t border-zinc-800 flex gap-2 bg-black">
-        <input id="aiInput" type="text" placeholder="İstediğin her şeyi sor..." class="flex-1 text-xs bg-zinc-950 border border-zinc-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-brand placeholder-zinc-500" />
-        <button id="aiSendBtn" type="submit" class="bg-brand text-white text-xs font-semibold px-3 py-2 rounded-lg">Gönder</button>
+      <form onsubmit="handleAIChat(event)" class="shrink-0 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-zinc-800 flex gap-2 bg-black">
+        <input id="aiInput" type="text" placeholder="İstediğin her şeyi sor..." class="flex-1 min-w-0 text-xs bg-zinc-950 border border-zinc-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-brand placeholder-zinc-500" />
+        <button id="aiSendBtn" type="submit" class="shrink-0 bg-brand text-white text-xs font-semibold px-3 py-2 rounded-lg">Gönder</button>
       </form>
     </aside>
   </div>
@@ -314,7 +320,7 @@
       draftTopics: {},
       activeTopicSub: null,
       aiOpen: false,
-      wheel: null, // { sid, field, maxSelectable, value }
+      wheel: null,
       messages: [
         { role: "ai", text: "Merhaba! Ben senin AI asistanınım. Netlerini analiz edebilir, çalışma planı çıkarabilir ve API anahtarı eklersen keyfi sorularını da yanıtlayabilirim." }
       ]
@@ -342,7 +348,12 @@
       p.classList.toggle("hidden", !state.aiOpen);
       p.classList.toggle("flex", state.aiOpen);
       o.classList.toggle("hidden", !state.aiOpen);
+      document.body.classList.toggle("overflow-hidden", state.aiOpen);
       updateApiLabel();
+      if (state.aiOpen) {
+        const box = document.getElementById("aiMessages");
+        requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+      }
     }
 
     function toggleApiSettings() {
