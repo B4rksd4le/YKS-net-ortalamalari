@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>YKS Net Takip ve AI Analiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background-color: #000000; color: #ffffff; }
+    .text-brand { color: #a21919; }
+    .bg-brand { background-color: #a21919; }
+    .bg-brand:hover { background-color: #861414; }
+    .border-brand { border-color: #a21919; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-black text-white min-h-screen flex flex-col">
+
+  <!-- ÜST BAR -->
+  <header class="bg-black border-b border-zinc-800 sticky top-0 z-30 h-14 px-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleDrawer()" class="p-2 rounded-lg hover:bg-zinc-900 text-white" title="Menü">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div>
+        <h1 class="font-bold text-brand text-base leading-tight">YKS Net Takip</h1>
+        <p id="activeSubtitle" class="text-xs text-white/80">TYT Genel Deneme</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="exportData()" class="hidden sm:inline-flex text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-white hover:bg-zinc-900 font-medium">Yedekle</button>
+      <label class="hidden sm:inline-flex text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-white hover:bg-zinc-900 font-medium cursor-pointer">
+        Yükle <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+      </label>
+      <button onclick="toggleAI()" class="text-xs px-3.5 py-1.5 rounded-lg bg-brand text-white font-semibold flex items-center gap-1.5 transition">
+        <span>AI Asistan</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SOL ÜST 3 ÇİZGİ MENÜ -->
+  <div id="drawerOverlay" onclick="toggleDrawer()" class="fixed inset-0 bg-black/75 z-40 hidden"></div>
+  <aside id="drawer" class="fixed top-0 left-0 h-full w-72 bg-black border-r border-zinc-800 z-50 transform -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+      <span class="font-bold text-brand">Denemeler ve Dersler</span>
+      <button onclick="toggleDrawer()" class="p-1.5 rounded-lg hover:bg-zinc-900 text-white">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-3 space-y-5">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-brand px-2 mb-1.5">Deneme Dosyaları</div>
+        <div id="examMenuList" class="space-y-0.5"></div>
+      </div>
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-brand px-2 mb-1.5">Ders Bazlı Toplu Analiz</div>
+        <div id="subjectMenuList" class="space-y-0.5"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ANA İÇERİK -->
+  <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative">
+    <main class="flex-1 p-4 space-y-4 overflow-x-hidden">
+      <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3"></div>
+      <div id="mainContent" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start"></div>
+    </main>
+
+    <!-- SAĞ AÇILIR KAPANIR AI PANELİ -->
+    <aside id="aiPanel" class="hidden fixed lg:sticky right-0 top-14 z-40 flex-col w-full sm:w-96 h-[calc(100vh-3.5rem)] bg-black border-l border-zinc-800">
+      <div class="p-3.5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950">
+        <div>
+          <h2 class="font-bold text-brand text-sm">AI Asistan</h2>
+          <p id="aiModeLabel" class="text-[11px] text-white/70">Yerel mod (API anahtarı ekleyebilirsin)</p>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="toggleApiSettings()" class="p-1.5 rounded-lg hover:bg-zinc-900 text-white" title="Gemini API Ayarları">⚙️</button>
+          <button onclick="toggleAI()" class="p-1.5 rounded-lg hover:bg-zinc-900 text-white" title="Kapat">✕</button>
+        </div>
+      </div>
+
+      <div id="apiSettingsBox" class="hidden p-3 bg-zinc-950 border-b border-zinc-800 space-y-2 text-xs">
+        <div class="font-semibold text-brand">Gerçek Yapay Zeka (Gemini API)</div>
+        <p class="text-white/70 text-[11px]">Keyfi sorulara cevap ve derin analiz için Gemini API anahtarını buraya yapıştır (sadece tarayıcında saklanır):</p>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full bg-black border border-zinc-700 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand" />
+        <div class="flex gap-2">
+          <button onclick="saveApiKey()" class="flex-1 bg-brand text-white py-1.5 rounded-lg font-medium">Kaydet</button>
+          <button onclick="clearApiKey()" class="px-3 bg-zinc-900 border border-zinc-700 text-white py-1.5 rounded-lg">Temizle</button>
+        </div>
+      </div>
+
+      <div id="aiMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs"></div>
+
+      <div class="p-2 border-t border-zinc-800 flex flex-wrap gap-1.5 bg-zinc-950">
+        <button onclick="askQuick('En çok yanlış yaptığım konular neler?')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">En çok yanlış?</button>
+        <button onclick="askQuick('Genel net ortalamam nasıl?')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">Ortalamalarım</button>
+        <button onclick="askQuick('Bana bu hafta için çalışma planı yap')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">Çalışma planı</button>
+      </div>
+
+      <form onsubmit="handleAIChat(event)" class="p-3 border-t border-zinc-800 flex gap-2 bg-black">
+        <input id="aiInput" type="text" placeholder="İstediğin her şeyi sor..." class="flex-1 text-xs bg-zinc-950 border border-zinc-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-brand placeholder-zinc-500" />
+        <button id="aiSendBtn" type="submit" class="bg-brand text-white text-xs font-semibold px-3 py-2 rounded-lg">Gönder</button>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    const TOPICS = {
+      tyt_turkce: [
+        "Sözcükte Anlam", "Söz Yorumu", "Deyim ve Atasözü", "Cümlede Anlam", "Paragraf",
+        "Paragrafta Anlatım Teknikleri", "Paragrafta Düşünceyi Geliştirme Yolları", "Paragrafta Yapı",
+        "Paragrafta Konu-Ana Düşünce", "Paragrafta Yardımcı Düşünce", "Ses Bilgisi", "Yazım Kuralları",
+        "Noktalama İşaretleri", "Sözcükte Yapı / Ekler", "Sözcük Türleri", "İsimler", "Zamirler",
+        "Sıfatlar", "Zarflar", "Edat - Bağlaç - Ünlem", "Fiiller", "Fiilde Anlam (Kip-Kişi-Yapı)",
+        "Ek Fiil", "Fiilimsi", "Fiilde Çatı", "Sözcük Grupları", "Cümlenin Ögeleri", "Cümle Türleri",
+        "Anlatım Bozukluğu"
+      ],
+      tyt_mat: [
+        "Temel Kavramlar", "Sayı Basamakları", "Bölme ve Bölünebilme", "EBOB – EKOK", "Rasyonel Sayılar",
+        "Basit Eşitsizlikler", "Mutlak Değer", "Üslü Sayılar", "Köklü Sayılar", "Çarpanlara Ayırma",
+        "Oran Orantı", "Denklem Çözme", "Problemler", "Kümeler – Kartezyen Çarpım", "Mantık",
+        "Fonksiyonlar", "Polinomlar", "2. Dereceden Denklemler", "Permütasyon ve Kombinasyon", "Olasılık",
+        "Veri – İstatistik", "Doğruda ve Üçgende Açılar", "Özel Üçgenler", "Açıortay – Kenarortay",
+        "Eşlik ve Benzerlik", "Üçgende Alan", "Üçgende Merkezler", "Açı Kenar Bağıntıları", "Çokgenler",
+        "Özel Dörtgenler", "Çember ve Daire", "Analitik Geometri (Noktanın ve Doğrunun Analitiği)", "Katı Cisimler"
+      ],
+      tyt_fizik: [
+        "Fizik Bilimine Giriş", "Madde ve Özellikleri", "Sıvıların Kaldırma Kuvveti", "Basınç",
+        "Isı, Sıcaklık ve Genleşme", "Hareket ve Kuvvet", "Dinamik", "İş, Güç ve Enerji",
+        "Elektrik", "Manyetizma", "Dalgalar", "Optik"
+      ],
+      tyt_kimya: [
+        "Kimya Bilimi", "Atom ve Periyodik Sistem", "Kimyasal Türler Arası Etkileşimler", "Maddenin Halleri",
+        "Doğa ve Kimya", "Kimyanın Temel Kanunları", "Kimyasal Hesaplamalar", "Karışımlar",
+        "Asit, Baz ve Tuz", "Kimya Her Yerde"
+      ],
+      tyt_biyoloji: [
+        "Yaşam Bilimi Biyoloji", "Hücre", "Canlılar Dünyası", "Hücre Bölünmeleri", "Kalıtım",
+        "Ekosistem Ekolojisi ve Güncel Çevre Sorunları"
+      ],
+      tyt_tarih: [
+        "Tarih ve Zaman", "İnsanlığın İlk Dönemleri", "Orta Çağ'da Dünya", "İlk ve Orta Çağlarda Türk Dünyası",
+        "İslam Medeniyetinin Doğuşu", "Türklerin İslamiyet'i Kabulü ve İlk Türk-İslam Devletleri",
+        "Yerleşme ve Devletleşme Sürecinde Selçuklu Türkiyesi", "Beylikten Devlete Osmanlı Siyaseti (1302-1453)",
+        "Devletleşme Sürecinde Savaşçılar ve Askerler", "Beylikten Devlete Osmanlı Medeniyeti",
+        "Dünya Gücü Osmanlı (1453-1595)", "Sultan ve Osmanlı Merkez Teşkilatı",
+        "Klasik Çağda Osmanlı Toplum Düzeni", "Değişen Dünya Dengeleri Karşısında Osmanlı Siyaseti (1595-1774)",
+        "Değişim Çağında Avrupa ve Osmanlı", "Uluslararası İlişkilerde Denge Stratejisi (1774-1914)",
+        "Devrimler Çağında Değişen Devlet-Toplum İlişkileri", "Sermaye ve Emek",
+        "XIX. ve XX. Yüzyılda Değişen Gündelik Hayat", "XX. Yüzyıl Başlarında Osmanlı Devleti ve Dünya",
+        "Millî Mücadele", "Atatürkçülük ve Türk İnkılabı"
+      ],
+      tyt_cografya: [
+        "Doğa ve İnsan", "Dünya'nın Şekli ve Hareketleri", "Coğrafi Konum", "Harita Bilgisi",
+        "Atmosfer ve Sıcaklık", "İklimler", "Basınç ve Rüzgârlar", "Nem, Yağış ve Buharlaşma",
+        "İç Kuvvetler / Dış Kuvvetler", "Su, Toprak ve Bitki Varlığı", "Nüfus", "Göç", "Yerleşme",
+        "Türkiye'nin Yer Şekilleri", "Ekonomik Faaliyetler", "Bölgeler", "Uluslararası Ulaşım Hatları",
+        "Çevre ve Toplum", "Doğal Afetler"
+      ],
+      tyt_felsefe: [
+        "Felsefenin Konusu", "Bilgi Felsefesi", "Varlık Felsefesi", "Din, Kültür ve Medeniyet",
+        "Ahlak Felsefesi", "Sanat Felsefesi", "Din Felsefesi", "Siyaset Felsefesi", "Bilim Felsefesi"
+      ],
+      tyt_din: [
+        "Bilgi ve İnanç", "Din ve İslam", "İslam ve İbadet", "Gençlik ve Değerler", "Gönül Coğrafyamız",
+        "Allah-İnsan İlişkisi", "Hz. Muhammed ve Gençlik", "Din ve Hayat", "Ahlaki Tutum ve Davranışlar",
+        "İslam Düşüncesinde İtikadi, Siyasi ve Fıkhi Yorumlar", "Dünya ve Ahiret", "Kur'an'a Göre Hz. Muhammed",
+        "Kur'an'da Bazı Kavramlar", "İnançla İlgili Meseleler", "Yahudilik ve Hristiyanlık", "İslam ve Bilim",
+        "Anadolu'da İslam", "İslam Düşüncesinde Tasavvufi Yorumlar", "Güncel Dini Meseleler", "Hint ve Çin Dinleri"
+      ],
+      ayt_mat: [
+        "Temel Kavramlar", "Sayı Basamakları", "Bölme ve Bölünebilme", "EBOB - EKOK", "Rasyonel Sayılar",
+        "Basit Eşitsizlikler", "Mutlak Değer", "Üslü Sayılar", "Köklü Sayılar", "Çarpanlara Ayırma",
+        "Oran Orantı", "Denklem Çözme", "Problemler", "Kümeler", "Kartezyen Çarpım", "Mantık",
+        "Fonksiyonlar", "Polinomlar", "2. Dereceden Denklemler", "Permütasyon ve Kombinasyon",
+        "Binom ve Olasılık", "İstatistik", "Karmaşık Sayılar", "2. Dereceden Eşitsizlikler", "Parabol",
+        "Trigonometri", "Logaritma", "Diziler", "Limit ve Süreklilik", "Türev", "İntegral",
+        "Doğruda ve Üçgende Açılar", "Özel Üçgenler", "Açıortay - Kenarortay", "Eşlik ve Benzerlik",
+        "Üçgende Alan", "Açı Kenar Bağıntıları", "Çokgenler", "Özel Dörtgenler", "Çember ve Daire",
+        "Analitik Geometri", "Katı Cisimler", "Çemberin Analitiği", "Dönüşümlerle Geometri"
+      ],
+      ayt_fizik: [
+        "Vektörler", "Kuvvet-Tork-Denge", "Kütle Merkezi", "Basit Makineler", "Hareket", "Newton Yasaları",
+        "İş-Güç-Enerji", "Atışlar", "İtme ve Momentum", "Çembersel Hareket", "Dönme-Yuvarlanma-Açısal Momentum",
+        "Kütle Çekim ve Kepler", "Basit Harmonik Hareket", "Elektrik Alan ve Potansiyel",
+        "Paralel Levhalar ve Sığa", "Manyetik Alan ve Kuvvet", "İndüksiyon-Alternatif Akım-Transformatörler",
+        "Dalga Mekaniği ve Elektromanyetik Dalgalar", "Atom Modelleri", "Büyük Patlama ve Parçacık Fiziği",
+        "Radyoaktivite", "Özel Görelilik", "Kara Cisim Işıması", "Fotoelektrik ve Compton Olayı",
+        "Modern Fiziğin Teknolojideki Uygulamaları"
+      ],
+      ayt_kimya: [
+        "Modern Atom Teorisi", "Gazlar", "Sıvı Çözeltiler ve Çözünürlük", "Kimyasal Tepkimelerde Enerji",
+        "Hız", "Denge", "Asit-Baz Dengesi", "Çözünürlük Dengesi", "Elektrokimyasal Piller", "Elektroliz",
+        "Karbon Kimyasına Giriş", "Hidrokarbonlar", "Organik Bileşikler", "Enerji Kaynakları ve Bilimsel Gelişmeler"
+      ],
+      ayt_biyoloji: [
+        "Sinir Sistemi", "Endokrin Sistem", "Duyu Organları", "Destek ve Hareket Sistemi", "Sindirim Sistemi",
+        "Dolaşım Sistemi", "Solunum Sistemi", "Üriner Sistem", "Üreme Sistemi ve Embriyonik Gelişim",
+        "Komünite ve Popülasyon Ekolojisi", "Genden Proteine", "Canlılarda Enerji Dönüşümleri",
+        "Bitki Biyolojisi", "Canlılar ve Çevre"
+      ]
+    };
+
+    const SUBJECTS = [
+      { id: "tyt_turkce", name: "TYT Türkçe", max: 40 },
+      { id: "tyt_mat", name: "TYT Matematik", max: 40 },
+      { id: "tyt_fizik", name: "TYT Fizik", max: 7 },
+      { id: "tyt_kimya", name: "TYT Kimya", max: 7 },
+      { id: "tyt_biyoloji", name: "TYT Biyoloji", max: 6 },
+      { id: "tyt_tarih", name: "TYT Tarih", max: 5 },
+      { id: "tyt_cografya", name: "TYT Coğrafya", max: 5 },
+      { id: "tyt_felsefe", name: "TYT Felsefe", max: 5 },
+      { id: "tyt_din", name: "TYT Din", max: 5 },
+      { id: "ayt_mat", name: "AYT Matematik", max: 40 },
+      { id: "ayt_fizik", name: "AYT Fizik", max: 14 },
+      { id: "ayt_kimya", name: "AYT Kimya", max: 13 },
+      { id: "ayt_biyoloji", name: "AYT Biyoloji", max: 13 }
+    ];
+
+    const EXAM_TYPES = [
+      { id: "tyt_genel", name: "TYT Genel Deneme", subs: ["tyt_turkce", "tyt_mat", "tyt_fizik", "tyt_kimya", "tyt_biyoloji", "tyt_tarih", "tyt_cografya", "tyt_felsefe", "tyt_din"] },
+      { id: "ayt_genel", name: "AYT Genel Deneme", subs: ["ayt_mat", "ayt_fizik", "ayt_kimya", "ayt_biyoloji"] },
+      { id: "tyt_turkce", name: "TYT Türkçe Branş", subs: ["tyt_turkce"] },
+      { id: "tyt_mat", name: "TYT Matematik Branş", subs: ["tyt_mat"] },
+      { id: "tyt_fen", name: "TYT Fen Bilimleri Branş", subs: ["tyt_fizik", "tyt_kimya", "tyt_biyoloji"] },
+      { id: "tyt_sosyal", name: "TYT Sosyal Bilimler Branş", subs: ["tyt_tarih", "tyt_cografya", "tyt_felsefe", "tyt_din"] },
+      { id: "ayt_mat", name: "AYT Matematik Branş", subs: ["ayt_mat"] },
+      { id: "ayt_fen", name: "AYT Fen Bilimleri Branş", subs: ["ayt_fizik", "ayt_kimya", "ayt_biyoloji"] },
+      { id: "ayt_fizik", name: "AYT Fizik Branş", subs: ["ayt_fizik"] },
+      { id: "ayt_kimya", name: "AYT Kimya Branş", subs: ["ayt_kimya"] },
+      { id: "ayt_biyoloji", name: "AYT Biyoloji Branş", subs: ["ayt_biyoloji"] }
+    ];
+
+    const STORAGE_KEY = "yks_net_takip_v4";
+    const API_KEY_STORAGE = "yks_gemini_api_key";
+
+    let state = {
+      exams: JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"),
+      apiKey: localStorage.getItem(API_KEY_STORAGE) || "",
+      mode: "exam",
+      activeId: "tyt_genel",
+      draftDate: new Date().toISOString().slice(0, 10),
+      showDatePresets: false,
+      draft: {}, // subId -> { d: 0, y: 0 }
+      picker: null, // { sid, field: 'd' | 'y' }
+      draftTopics: {},
+      activeTopicSub: null,
+      aiOpen: false,
+      messages: [
+        { role: "ai", text: "Merhaba! Ben senin AI asistanınım. Netlerini analiz edebilir, çalışma planı çıkarabilir ve API anahtarı eklersen keyfi sorularını da yanıtlayabilirim." }
+      ]
+    };
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.exams)); }
+    function getSub(id) { return SUBJECTS.find(s => s.id === id); }
+    function getExamType(id) { return EXAM_TYPES.find(e => e.id === id); }
+    function calcNet(d, y) { return Number((d - y / 4).toFixed(2)); }
+
+    function toggleDrawer() {
+      const d = document.getElementById("drawer");
+      const o = document.getElementById("drawerOverlay");
+      const closed = d.classList.contains("-translate-x-full");
+      d.classList.toggle("-translate-x-full", !closed);
+      o.classList.toggle("hidden", !closed);
+    }
+
+    function toggleAI() {
+      state.aiOpen = !state.aiOpen;
+      const p = document.getElementById("aiPanel");
+      p.classList.toggle("hidden", !state.aiOpen);
+      p.classList.toggle("flex", state.aiOpen);
+      updateApiLabel();
+    }
+
+    function toggleApiSettings() {
+      const box = document.getElementById("apiSettingsBox");
+      box.classList.toggle("hidden");
+      document.getElementById("apiKeyInput").value = state.apiKey;
+    }
+
+    function saveApiKey() {
+      state.apiKey = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem(API_KEY_STORAGE, state.apiKey);
+      document.getElementById("apiSettingsBox").classList.add("hidden");
+      updateApiLabel();
+    }
+
+    function clearApiKey() {
+      state.apiKey = "";
+      localStorage.removeItem(API_KEY_STORAGE);
+      document.getElementById("apiKeyInput").value = "";
+      updateApiLabel();
+    }
+
+    function updateApiLabel() {
+      const lbl = document.getElementById("aiModeLabel");
+      lbl.textContent = state.apiKey ? "Gemini AI aktif (verilerinle düşünür & sohbet eder)" : "Yerel mod (API anahtarı ekleyebilirsin)";
+      lbl.className = state.apiKey ? "text-[11px] text-emerald-400" : "text-[11px] text-white/70";
+    }
+
+    function selectView(mode, id) {
+      state.mode = mode;
+      state.activeId = id;
+      state.draft = {};
+      state.draftTopics = {};
+      state.picker = null;
+      state.showDatePresets = false;
+      if (mode === "exam") {
+        const et = getExamType(id);
+        state.activeTopicSub = et.subs[0];
+        et.subs.forEach(s => { state.draft[s] = { d: 0, y: 0 }; state.draftTopics[s] = {}; });
+      }
+      toggleDrawer();
+      render();
+    }
+
+    function renderMenus() {
+      document.getElementById("examMenuList").innerHTML = EXAM_TYPES.map(e => {
+        const active = state.mode === "exam" && state.activeId === e.id;
+        return `<button onclick="selectView('exam','${e.id}')" class="w-full text-left px-3 py-2 rounded-lg text-sm transition ${active ? 'bg-zinc-900 text-brand font-semibold border border-brand' : 'text-white hover:bg-zinc-900'}">${e.name}</button>`;
+      }).join("");
+
+      document.getElementById("subjectMenuList").innerHTML = SUBJECTS.map(s => {
+        const active = state.mode === "subject" && state.activeId === s.id;
+        return `<button onclick="selectView('subject','${s.id}')" class="w-full text-left px-3 py-2 rounded-lg text-sm transition ${active ? 'bg-zinc-900 text-brand font-semibold border border-brand' : 'text-white hover:bg-zinc-900'}">${s.name}</button>`;
+      }).join("");
+    }
+
+    function getGroupedTopics(examList, allowedSubIds = null) {
+      const groups = {};
+      examList.forEach(ex => {
+        Object.entries(ex.topics || {}).forEach(([subId, topicsObj]) => {
+          if (allowedSubIds && !allowedSubIds.includes(subId)) return;
+          if (!groups[subId]) groups[subId] = {};
+          Object.entries(topicsObj).forEach(([tName, val]) => {
+            const y = val.y || 0, b = val.b || 0;
+            if (y === 0 && b === 0) return;
+            if (!groups[subId][tName]) groups[subId][tName] = { name: tName, y: 0, b: 0 };
+            groups[subId][tName].y += y;
+            groups[subId][tName].b += b;
+          });
+        });
+      });
+
+      const order = allowedSubIds || SUBJECTS.map(s => s.id);
+      return order
+        .filter(sid => groups[sid] && Object.keys(groups[sid]).length > 0)
+        .map(sid => ({
+          subId: sid,
+          subName: getSub(sid)?.name || sid,
+          items: Object.values(groups[sid]).sort((a, b) => (b.y - a.y) || (b.b - a.b))
+        }));
+    }
+
+    function setQuickDate(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() - offsetDays);
+      state.draftDate = d.toISOString().slice(0, 10);
+      state.showDatePresets = false;
+      renderStatsAndMain();
+    }
+
+    function openPicker(sid, field) {
+      state.activeTopicSub = sid;
+      if (state.picker && state.picker.sid === sid && state.picker.field === field) {
+        state.picker = null;
+      } else {
+        state.picker = { sid, field };
+      }
+      renderStatsAndMain();
+    }
+
+    function selectPickerValue(sid, field, val) {
+      const s = getSub(sid);
+      if (!state.draft[sid]) state.draft[sid] = { d: 0, y: 0 };
+      const other = field === "d" ? state.draft[sid].y : state.draft[sid].d;
+      state.draft[sid][field] = Math.max(0, Math.min(s.max - other, val));
+      state.picker = null;
+      renderStatsAndMain();
+    }
+
+    function renderPickerBox(sid, field) {
+      const s = getSub(sid);
+      const cur = state.draft[sid] || { d: 0, y: 0 };
+      const other = field === "d" ? cur.y : cur.d;
+      const maxSelectable = Math.max(0, s.max - other);
+      const currentVal = cur[field];
+      const nums = Array.from({ length: maxSelectable + 1 }, (_, i) => i);
+
+      return `
+        <div class="mt-1.5 p-2.5 rounded-lg bg-zinc-950 border border-brand">
+          <div class="flex items-center justify-between text-[11px] mb-2">
+            <span class="font-semibold text-brand">${s.name} — ${field === 'd' ? 'Doğru' : 'Yanlış'} Seç (Max ${maxSelectable} / ${s.max} soru)</span>
+            <button type="button" onclick="state.picker=null;renderStatsAndMain()" class="text-white/70 hover:text-white">Kapat ✕</button>
+          </div>
+          <div class="flex flex-wrap gap-1 max-h-36 overflow-y-auto">
+            ${nums.map(n => `
+              <button type="button" onclick="selectPickerValue('${sid}','${field}',${n})"
+                class="min-w-[34px] px-2 py-1 rounded text-xs font-bold border ${currentVal === n ? 'bg-brand text-white border-brand' : 'bg-black text-white border-zinc-700 hover:border-brand'}">${n}</button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStatsAndMain() {
+      const subtitle = document.getElementById("activeSubtitle");
+      const statsGrid = document.getElementById("statsGrid");
+      const main = document.getElementById("mainContent");
+
+      if (state.mode === "exam") {
+        const et = getExamType(state.activeId);
+        subtitle.textContent = et.name;
+        const list = state.exams.filter(e => e.type === et.id);
+        const nets = list.map(e => e.totalNet);
+        const avg = nets.length ? (nets.reduce((a, b) => a + b, 0) / nets.length).toFixed(2) : "0.00";
+        const last = nets.length ? nets[0].toFixed(2) : "0.00";
+        const best = nets.length ? Math.max(...nets).toFixed(2) : "0.00";
+        const groupedTopics = getGroupedTopics(list, et.subs);
+        const totalY = list.reduce((a, e) => a + e.totalY, 0);
+
+        // Otomatik boşlar genel istatistiklere AKTARILMAZ
+        statsGrid.innerHTML = [
+          ["Ortalama Net", avg], ["Son Deneme", last], ["En Yüksek", best],
+          ["Deneme Sayısı", list.length], ["Toplam Yanlış", totalY]
+        ].map(([lbl, val]) => `
+          <div class="p-3 rounded-xl border border-zinc-800 bg-zinc-950">
+            <div class="text-[11px] font-semibold text-brand">${lbl}</div>
+            <div class="text-xl font-bold text-white mt-0.5">${val}</div>
+          </div>
+        `).join("");
+
+        const activeSub = state.activeTopicSub || et.subs[0];
+        if (!state.draft[activeSub]) state.draft[activeSub] = { d: 0, y: 0 };
+
+        main.innerHTML = `
+          <!-- SOL: DERSLERE AYRILMIŞ KONU Y/B -->
+          <div class="xl:col-span-3 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+            <h3 class="font-bold text-sm text-brand mb-3">Konu Bazlı Y/B (${et.name})</h3>
+            ${groupedTopics.length === 0
+              ? `<p class="text-xs text-white/60">Bu deneme dosyasında henüz konu bazlı yanlış/boş kaydı yok.</p>`
+              : `<div class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+                  ${groupedTopics.map(g => `
+                    <div class="border border-zinc-800 rounded-lg p-2.5 bg-black">
+                      <div class="text-xs font-bold text-brand mb-2">${g.subName}</div>
+                      <div class="space-y-1.5">
+                        ${g.items.map(t => `
+                          <div class="flex items-center justify-between text-xs p-1.5 rounded bg-zinc-950 border border-zinc-900">
+                            <span class="text-white pr-2">${t.name}</span>
+                            <div class="flex gap-1 shrink-0">
+                              <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-brand border border-brand font-bold">${t.y}Y</span>
+                              <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-white border border-zinc-700 font-bold">${t.b}B</span>
+                            </div>
+                          </div>
+                        `).join("")}
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>`
+            }
+          </div>
+
+          <!-- ORTA: DENEME GİRİŞİ + GEÇMİŞ -->
+          <div class="xl:col-span-5 space-y-4">
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+              <h3 class="font-bold text-sm text-brand mb-3">Yeni Deneme Girişi (${et.name})</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+                <input id="examNameInput" type="text" placeholder="Deneme adı (ör. Özdebir 1)" class="text-xs bg-black border border-zinc-700 text-white rounded-lg px-3 py-2 placeholder-zinc-500 focus:outline-none focus:border-brand" />
+                <div class="relative">
+                  <input id="examDateInput" type="date" value="${state.draftDate}" onfocus="state.showDatePresets=true;renderDatePresets()" onclick="state.showDatePresets=true;renderDatePresets()" onchange="state.draftDate=this.value" class="w-full text-xs bg-black border border-zinc-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-brand" />
+                  <div id="datePresets" class="${state.showDatePresets ? 'flex' : 'hidden'} flex-wrap gap-1 mt-1.5 p-1.5 rounded-lg bg-black border border-zinc-800">
+                    <button type="button" onclick="setQuickDate(0)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">Bugün</button>
+                    <button type="button" onclick="setQuickDate(1)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">Dün</button>
+                    <button type="button" onclick="setQuickDate(2)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">2 Gün Önce</button>
+                    <button type="button" onclick="setQuickDate(3)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">3 Gün Önce</button>
+                    <button type="button" onclick="setQuickDate(7)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">1 Hafta Önce</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                ${et.subs.map(sid => {
+                  const s = getSub(sid);
+                  const cur = state.draft[sid] || { d: 0, y: 0 };
+                  const autoB = Math.max(0, s.max - cur.d - cur.y);
+                  const net = calcNet(cur.d, cur.y);
+                  const isOpenD = state.picker && state.picker.sid === sid && state.picker.field === "d";
+                  const isOpenY = state.picker && state.picker.sid === sid && state.picker.field === "y";
+                  return `
+                    <div class="bg-black p-2 rounded-lg border ${activeSub === sid ? 'border-brand' : 'border-zinc-800'}">
+                      <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
+                        <div class="col-span-4 font-medium text-white cursor-pointer" onclick="setActiveTopicSub('${sid}')">${s.name} <span class="text-[10px] text-white/60">(${s.max}s)</span></div>
+                        <div class="col-span-2">
+                          <button type="button" onclick="openPicker('${sid}','d')" class="w-full py-1 rounded font-bold border ${isOpenD ? 'bg-brand text-white border-brand' : 'bg-zinc-950 text-white border-zinc-700 hover:border-brand'}">${cur.d}D</button>
+                        </div>
+                        <div class="col-span-2">
+                          <button type="button" onclick="openPicker('${sid}','y')" class="w-full py-1 rounded font-bold border ${isOpenY ? 'bg-brand text-white border-brand' : 'bg-zinc-950 text-brand border-brand hover:bg-zinc-900'}">${cur.y}Y</button>
+                        </div>
+                        <div class="col-span-2 text-center text-white/70 font-semibold" title="Otomatik Boş (istatistiklere dahil değil)">${autoB}B</div>
+                        <div class="col-span-2 text-right font-bold text-brand">${net}N</div>
+                      </div>
+                      ${isOpenD ? renderPickerBox(sid, "d") : ""}
+                      ${isOpenY ? renderPickerBox(sid, "y") : ""}
+                    </div>
+                  `;
+                }).join("")}
+                <div class="grid grid-cols-12 text-[10px] text-white/60 px-2 pt-0.5">
+                  <div class="col-span-4">Ders (Soru)</div>
+                  <div class="col-span-2 text-center">Doğru</div>
+                  <div class="col-span-2 text-center">Yanlış</div>
+                  <div class="col-span-2 text-center">Boş (Oto)</div>
+                  <div class="col-span-2 text-right">Net</div>
+                </div>
+              </div>
+              <button onclick="saveExam()" class="mt-4 w-full bg-brand text-white text-sm font-semibold py-2.5 rounded-lg transition">Denemeyi Kaydet</button>
+            </div>
+
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+              <h3 class="font-bold text-sm text-brand mb-3">Geçmiş Denemeler</h3>
+              ${list.length === 0
+                ? `<p class="text-xs text-white/60">Bu dosyada henüz deneme kaydı yok.</p>`
+                : `<div class="space-y-2">
+                    ${list.map(e => `
+                      <div class="flex items-center justify-between p-2.5 rounded-lg bg-black border border-zinc-800 text-xs">
+                        <div>
+                          <div class="font-bold text-white">${e.name}</div>
+                          <div class="text-[11px] text-white/60">${e.date} • ${e.totalD}D / ${e.totalY}Y</div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                          <span class="font-bold text-sm text-brand">${e.totalNet.toFixed(2)} Net</span>
+                          <button onclick="deleteExam('${e.id}')" class="text-white/60 hover:text-brand font-bold">✕</button>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>`
+              }
+            </div>
+          </div>
+
+          <!-- SAĞ: KONU SEÇİMİ -->
+          <div class="xl:col-span-4 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+            <h3 class="font-bold text-sm text-brand mb-2">Yanlış / Boş Konu Seçimi</h3>
+            <div class="flex flex-wrap gap-1 mb-3">
+              ${et.subs.map(sid => `
+                <button onclick="setActiveTopicSub('${sid}')" class="text-[11px] px-2 py-1 rounded-md font-medium border ${activeSub === sid ? 'bg-brand text-white border-brand' : 'bg-black text-white border-zinc-700 hover:bg-zinc-900'}">${getSub(sid).name.replace('TYT ','').replace('AYT ','')}</button>
+              `).join("")}
+            </div>
+            <div class="space-y-1.5 max-h-[500px] overflow-y-auto pr-1">
+              ${(TOPICS[activeSub] || []).map(t => {
+                const tv = (state.draftTopics[activeSub] && state.draftTopics[activeSub][t]) || { y: 0, b: 0 };
+                const esc = t.replace(/'/g, "\\'");
+                return `
+                  <div class="flex items-center justify-between text-xs p-1.5 rounded-lg border border-zinc-800 bg-black">
+                    <span class="text-white pr-2 leading-snug">${t}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="adjTopic('${activeSub}','${esc}','y',1)" class="px-1.5 py-0.5 rounded bg-zinc-950 text-brand border border-brand font-bold">+Y${tv.y ? ' ('+tv.y+')' : ''}</button>
+                      <button onclick="adjTopic('${activeSub}','${esc}','b',1)" class="px-1.5 py-0.5 rounded bg-zinc-950 text-white border border-zinc-700 font-bold">+B${tv.b ? ' ('+tv.b+')' : ''}</button>
+                      ${(tv.y || tv.b) ? `<button onclick="resetTopic('${activeSub}','${esc}')" class="text-white/60 hover:text-white px-1">↺</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        const s = getSub(state.activeId);
+        subtitle.textContent = `${s.name} — Genel Toplu Analiz`;
+        const entries = [];
+        state.exams.forEach(ex => {
+          if (ex.subjects && ex.subjects[s.id]) entries.push({ examName: ex.name, date: ex.date, ...ex.subjects[s.id] });
+        });
+        const avg = entries.length ? (entries.reduce((a, b) => a + b.net, 0) / entries.length).toFixed(2) : "0.00";
+        const last = entries.length ? entries[0].net.toFixed(2) : "0.00";
+        const best = entries.length ? Math.max(...entries.map(e => e.net)).toFixed(2) : "0.00";
+        const totalY = entries.reduce((a, b) => a + b.y, 0);
+        const groupedTopics = getGroupedTopics(state.exams, [s.id]);
+
+        statsGrid.innerHTML = [
+          ["Genel Ort. Net", avg], ["Son Net", last], ["En Yüksek", best],
+          ["Toplam Kayıt", entries.length], ["Toplam Yanlış", totalY]
+        ].map(([lbl, val]) => `
+          <div class="p-3 rounded-xl border border-zinc-800 bg-zinc-950">
+            <div class="text-[11px] font-semibold text-brand">${lbl}</div>
+            <div class="text-xl font-bold text-white mt-0.5">${val}</div>
+          </div>
+        `).join("");
+
+        const items = groupedTopics[0]?.items || [];
+        main.innerHTML = `
+          <div class="xl:col-span-6 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+            <h3 class="font-bold text-sm text-brand mb-3">${s.name} Genel Konu Bazlı Y/B (En Çok Yanlış → En Az)</h3>
+            ${items.length === 0
+              ? `<p class="text-xs text-white/60">Bu derse ait henüz konu bazlı yanlış/boş kaydı yok.</p>`
+              : `<div class="space-y-2">
+                  ${items.map(t => `
+                    <div class="flex items-center justify-between text-xs p-2.5 rounded-lg bg-black border border-zinc-800">
+                      <span class="font-medium text-white">${t.name}</span>
+                      <div class="flex gap-1.5">
+                        <span class="px-2 py-0.5 rounded bg-zinc-950 text-brand border border-brand font-bold">${t.y} Yanlış</span>
+                        <span class="px-2 py-0.5 rounded bg-zinc-950 text-white border border-zinc-700 font-bold">${t.b} Boş</span>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>`
+            }
+          </div>
+          <div class="xl:col-span-6 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+            <h3 class="font-bold text-sm text-brand mb-3">Bu Dersin Tüm Deneme Geçmişi</h3>
+            ${entries.length === 0
+              ? `<p class="text-xs text-white/60">Henüz kayıt bulunmuyor.</p>`
+              : `<div class="space-y-2">
+                  ${entries.map(e => `
+                    <div class="flex items-center justify-between text-xs p-2.5 rounded-lg bg-black border border-zinc-800">
+                      <div>
+                        <div class="font-bold text-white">${e.examName}</div>
+                        <div class="text-[11px] text-white/60">${e.date} • ${e.d}D / ${e.y}Y</div>
+                      </div>
+                      <span class="font-bold text-sm text-brand">${e.net.toFixed(2)} Net</span>
+                    </div>
+                  `).join("")}
+                </div>`
+            }
+          </div>
+        `;
+      }
+    }
+
+    function renderDatePresets() {
+      const el = document.getElementById("datePresets");
+      if (el) el.classList.toggle("hidden", !state.showDatePresets);
+    }
+
+    function setActiveTopicSub(sid) { state.activeTopicSub = sid; renderStatsAndMain(); }
+
+    function adjTopic(sid, topic, type, delta) {
+      if (!state.draftTopics[sid]) state.draftTopics[sid] = {};
+      if (!state.draftTopics[sid][topic]) state.draftTopics[sid][topic] = { y: 0, b: 0 };
+      state.draftTopics[sid][topic][type] += delta;
+      renderStatsAndMain();
+    }
+
+    function resetTopic(sid, topic) {
+      if (state.draftTopics[sid]) delete state.draftTopics[sid][topic];
+      renderStatsAndMain();
+    }
+
+    function saveExam() {
+      const et = getExamType(state.activeId);
+      const name = document.getElementById("examNameInput").value.trim() || `${et.name} #${state.exams.filter(e=>e.type===et.id).length + 1}`;
+      const date = document.getElementById("examDateInput").value || state.draftDate;
+      const subjects = {};
+      let totalD = 0, totalY = 0, totalNet = 0;
+
+      et.subs.forEach(sid => {
+        const s = getSub(sid);
+        const cur = state.draft[sid] || { d: 0, y: 0 };
+        const d = Math.min(s.max, cur.d || 0);
+        const y = Math.min(s.max - d, cur.y || 0);
+        const net = calcNet(d, y);
+        // Otomatik boş genel istatistiklere aktarılmaz
+        subjects[sid] = { d, y, net };
+        totalD += d; totalY += y; totalNet += net;
+      });
+
+      state.exams.unshift({
+        id: Date.now().toString(),
+        type: et.id, name, date, subjects,
+        topics: JSON.parse(JSON.stringify(state.draftTopics)),
+        totalD, totalY, totalNet: Number(totalNet.toFixed(2))
+      });
+      save();
+      state.draft = {};
+      state.draftTopics = {};
+      state.picker = null;
+      et.subs.forEach(s => { state.draft[s] = { d: 0, y: 0 }; state.draftTopics[s] = {}; });
+      render();
+    }
+
+    function deleteExam(id) {
+      state.exams = state.exams.filter(e => e.id !== id);
+      save();
+      render();
+    }
+
+    function renderAI() {
+      const box = document.getElementById("aiMessages");
+      box.innerHTML = state.messages.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[90%] rounded-xl px-3 py-2 whitespace-pre-line ${m.role === 'user' ? 'bg-brand text-white' : 'bg-zinc-950 border border-zinc-800 text-white'}">${m.text}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildDataContext() {
+      if (!state.exams.length) return "Öğrencinin henüz kayıtlı denemesi yok.";
+      const averages = EXAM_TYPES.map(et => {
+        const list = state.exams.filter(e => e.type === et.id);
+        if (!list.length) return null;
+        return `${et.name}: ${(list.reduce((a, b) => a + b.totalNet, 0) / list.length).toFixed(2)} ort (${list.length} deneme)`;
+      }).filter(Boolean).join(", ");
+      const groups = getGroupedTopics(state.exams).flatMap(g => g.items.map(t => `${g.subName} - ${t.name} (${t.y}Y, ${t.b}B)`)).slice(0, 12);
+      return `Toplam ${state.exams.length} deneme. Ortalamalar: ${averages}. Konu bazlı işaretlenenler: ${groups.join("; ") || "yok"}.`;
+    }
+
+    function generateLocalReply(q) {
+      const ql = q.toLowerCase();
+      const all = getGroupedTopics(state.exams).flatMap(g => g.items.map(t => ({ ...t, name: `${g.subName} • ${t.name}` }))).sort((a,b) => b.y - a.y);
+      if (ql.includes("konu") || ql.includes("yanlış") || ql.includes("boş")) {
+        if (!all.length) return "Henüz konu bazlı yanlış/boş kaydı yok.";
+        return "En çok yanlış/boş yapılan konular:\n" + all.slice(0, 5).map((t, i) => `${i+1}. ${t.name}: ${t.y}Y, ${t.b}B`).join("\n");
+      }
+      if (ql.includes("ortalama") || ql.includes("net")) {
+        const lines = EXAM_TYPES.map(et => {
+          const list = state.exams.filter(e => e.type === et.id);
+          if (!list.length) return null;
+          return `• ${et.name}: ${(list.reduce((a, b) => a + b.totalNet, 0) / list.length).toFixed(2)} ort.`;
+        }).filter(Boolean);
+        return lines.length ? "Ortalamaların:\n" + lines.join("\n") : "Henüz deneme kaydın yok.";
+      }
+      return "Yerel moddayım; keyfi sorular ve derin düşünce üretimi için ⚙️ ikonundan Gemini API anahtarı ekleyebilirsin.";
+    }
+
+    async function callGeminiAPI(prompt) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+      const systemText = `Sen Türkçe konuşan, samimi ve çok yönlü bir yapay zeka asistanısın. Hem keyfi sorulara cevap verebilirsin hem de aşağıdaki YKS verilerini analiz edebilirsin.\n\nYKS Verileri:\n${buildDataContext()}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemText }] },
+          contents: [{ role: "user", parts: [{ text: prompt }] }]
+        })
+      });
+      if (!res.ok) throw new Error(`API hatası: ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Yanıt alınamadı.";
+    }
+
+    function askQuick(text) { document.getElementById("aiInput").value = text; handleAIChat(new Event("submit")); }
+
+    async function handleAIChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById("aiInput");
+      const btn = document.getElementById("aiSendBtn");
+      const text = inp.value.trim();
+      if (!text) return;
+      state.messages.push({ role: "user", text });
+      inp.value = "";
+      renderAI();
+      if (state.apiKey) {
+        btn.disabled = true;
+        state.messages.push({ role: "ai", text: "Düşünüyorum..." });
+        renderAI();
+        try {
+          state.messages[state.messages.length - 1] = { role: "ai", text: await callGeminiAPI(text) };
+        } catch (err) {
+          state.messages[state.messages.length - 1] = { role: "ai", text: `Hata: ${err.message}` };
+        } finally { btn.disabled = false; renderAI(); }
+      } else {
+        state.messages.push({ role: "ai", text: generateLocalReply(text) });
+        renderAI();
+      }
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state.exams, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "yks-net-yedek.json";
+      a.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state.exams = JSON.parse(r.result); save(); render(); } catch { alert("Geçersiz yedek dosyası."); }
+      };
+      r.readAsText(file);
+    }
+
+    function render() { renderMenus(); renderStatsAndMain(); renderAI(); updateApiLabel(); }
+
+    state.activeTopicSub = EXAM_TYPES[0].subs[0];
+    EXAM_TYPES[0].subs.forEach(s => { state.draft[s] = { d: 0, y: 0 }; state.draftTopics[s] = {}; });
+    render();
+  </script>
+</body>
+</html>
