@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>YKS Net Takip ve AI Analiz</title>
+  <title>YKS Deneme Günlüğü</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background-color: #000000; color: #ffffff; }
@@ -51,45 +51,27 @@
       background: rgba(162, 25, 25, 0.14);
     }
 
-    /* iPad / Split View AI Panel Yüksekliği */
+    /* iPad / Split View AI Panel Yüksekliği (Alt dock payı dahil) */
     #aiPanel {
-      height: calc(100dvh - 3.5rem);
-      max-height: calc(100dvh - 3.5rem);
+      height: calc(100dvh - 4.5rem - 4.25rem);
+      max-height: calc(100dvh - 4.5rem - 4.25rem);
     }
   </style>
 </head>
 <body class="bg-black text-white min-h-screen flex flex-col">
 
-  <!-- ÜST BAR -->
-  <header class="bg-black border-b border-zinc-800 sticky top-0 z-30 h-14 px-4 flex items-center justify-between">
-    <div class="flex items-center gap-3">
+  <!-- ÜST BAR (BÜYÜTÜLMÜŞ LOGO) -->
+  <header class="bg-black border-b border-zinc-800 sticky top-0 z-30 h-[4.5rem] px-5 flex items-center justify-between">
+    <div class="flex items-center gap-3.5">
+      <div class="w-11 h-11 rounded-xl bg-zinc-950 border-2 border-brand flex items-center justify-center shrink-0">
+        <span class="font-black text-brand text-lg tracking-tight">YK</span>
+      </div>
       <div>
-        <h1 class="font-bold text-brand text-base leading-tight">YKS Net Takip</h1>
-        <p id="activeSubtitle" class="text-xs text-white/80">TYT Genel Deneme</p>
+        <h1 class="font-extrabold text-brand text-xl sm:text-2xl leading-tight tracking-tight">YKS Deneme Günlüğü</h1>
+        <p id="activeSubtitle" class="text-xs sm:text-sm text-white/80">TYT Genel Deneme</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button onclick="exportData()" class="text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-white hover:bg-zinc-900 font-medium">Yedekle</button>
-      <label class="text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-white hover:bg-zinc-900 font-medium cursor-pointer">
-        Yükle <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
-      </label>
-      <button onclick="toggleAI()" class="text-xs px-3.5 py-1.5 rounded-lg bg-brand text-white font-semibold flex items-center gap-1.5 transition">
-        <span>AI Asistan</span>
-      </button>
-    </div>
   </header>
-
-  <!-- SOL ALT 3 ÇİZGİ MENÜ DÜĞMESİ -->
-  <button
-    onclick="toggleDrawer()"
-    aria-label="Menü"
-    title="Menü"
-    class="fixed bottom-5 left-5 z-30 w-12 h-12 rounded-full bg-brand text-white border border-zinc-700 shadow-2xl flex items-center justify-center active:scale-95 transition"
-  >
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-    </svg>
-  </button>
 
   <!-- SOL ÇEKMECE MENÜ -->
   <div id="drawerOverlay" onclick="toggleDrawer()" class="fixed inset-0 bg-black/75 z-40 hidden"></div>
@@ -111,7 +93,7 @@
   </aside>
 
   <!-- ANA İÇERİK -->
-  <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative pb-20">
+  <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative pb-24">
     <main class="flex-1 p-4 space-y-4 overflow-x-hidden">
       <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3"></div>
       <div id="mainContent" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"></div>
@@ -119,7 +101,7 @@
 
     <!-- SAĞ AÇILIR KAPANIR AI PANELİ (OVERLAY) -->
     <div id="aiOverlay" onclick="toggleAI()" class="fixed inset-0 bg-black/60 z-30 hidden"></div>
-    <aside id="aiPanel" class="hidden fixed right-0 top-14 z-40 flex-col w-full sm:w-96 min-h-0 bg-black border-l border-zinc-800 shadow-2xl overflow-hidden">
+    <aside id="aiPanel" class="hidden fixed right-0 top-[4.5rem] z-40 flex-col w-full sm:w-96 min-h-0 bg-black border-l border-zinc-800 shadow-2xl overflow-hidden">
       <div class="shrink-0 p-3.5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950">
         <div>
           <h2 class="font-bold text-brand text-sm">AI Asistan</h2>
@@ -149,12 +131,50 @@
         <button onclick="askQuick('Bana bu hafta için çalışma planı yap')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">Çalışma planı</button>
       </div>
 
-      <form onsubmit="handleAIChat(event)" class="shrink-0 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-zinc-800 flex gap-2 bg-black">
+      <form onsubmit="handleAIChat(event)" class="shrink-0 p-3 border-t border-zinc-800 flex gap-2 bg-black">
         <input id="aiInput" type="text" placeholder="İstediğin her şeyi sor..." class="flex-1 min-w-0 text-xs bg-zinc-950 border border-zinc-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-brand placeholder-zinc-500" />
         <button id="aiSendBtn" type="submit" class="shrink-0 bg-brand text-white text-xs font-semibold px-3 py-2 rounded-lg">Gönder</button>
       </form>
     </aside>
   </div>
+
+  <!-- ALT AYRI KONTROL BÖLMESİ (ŞEFFAF DEĞİL) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-50 bg-black border-t-2 border-zinc-800 px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
+    <div class="max-w-[1600px] mx-auto flex items-center gap-2">
+      <button
+        type="button"
+        onclick="toggleDrawer()"
+        aria-label="Menü"
+        title="Menü"
+        class="h-11 px-3.5 rounded-xl bg-zinc-950 border border-zinc-700 hover:border-brand text-white flex items-center justify-center shrink-0 active:scale-95 transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        onclick="exportData()"
+        class="flex-1 h-11 rounded-xl bg-zinc-950 border border-zinc-700 hover:border-brand text-white text-xs sm:text-sm font-semibold active:scale-95 transition"
+      >
+        Yedekle
+      </button>
+
+      <label class="flex-1 h-11 rounded-xl bg-zinc-950 border border-zinc-700 hover:border-brand text-white text-xs sm:text-sm font-semibold flex items-center justify-center cursor-pointer active:scale-95 transition">
+        Yükle
+        <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+      </label>
+
+      <button
+        type="button"
+        onclick="toggleAI()"
+        class="flex-1 h-11 rounded-xl bg-brand text-white text-xs sm:text-sm font-bold active:scale-95 transition"
+      >
+        AI Asistan
+      </button>
+    </div>
+  </nav>
 
   <!-- DÖNDÜRMELİ ÇARK (WHEEL) MODAL -->
   <div id="wheelModal" onclick="if(event.target===this)closeWheel()" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
@@ -880,7 +900,7 @@
       const blob = new Blob([JSON.stringify(state.exams, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "yks-net-yedek.json";
+      a.download = "yks-deneme-gunlugu-yedek.json";
       a.click();
     }
 
