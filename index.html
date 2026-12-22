@@ -104,6 +104,17 @@
     }
     .vip-input::placeholder { color: rgba(226, 236, 248, 0.35); }
 
+    /* iPad / Safari date input taşma düzeltmesi */
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(168, 200, 240, 0.25); border-radius: 9999px; }
@@ -849,7 +860,7 @@
 
         main.innerHTML = `
           <!-- SOL: SEÇMELİ AÇILIR DERS DOSYALARI -->
-          <div class="lg:col-span-3 vip-card rounded-2xl p-4">
+          <div class="lg:col-span-3 min-w-0 overflow-hidden vip-card rounded-2xl p-4">
             <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-3 leading-none">Konu Bazlı Y/B</h3>
             ${groupedTopics.length === 0
               ? `<p class="text-xs muted-text">Bu deneme dosyasında henüz konu bazlı yanlış/boş kaydı yok.</p>`
@@ -889,13 +900,13 @@
           </div>
 
           <!-- ORTA: DENEME GİRİŞİ + GEÇMİŞ -->
-          <div class="lg:col-span-5 space-y-4">
-            <div class="vip-card rounded-2xl p-4 sm:p-5">
+          <div class="lg:col-span-5 min-w-0 space-y-4">
+            <div class="vip-card rounded-2xl p-4 sm:p-5 overflow-hidden">
               <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-3 leading-none">Yeni Deneme Girişi</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
-                <input id="examNameInput" type="text" placeholder="Deneme adı (ör. Özdebir 1)" class="vip-input text-xs rounded-xl px-3.5 py-2.5" />
-                <div class="relative">
-                  <input id="examDateInput" type="date" value="${state.draftDate}" onfocus="state.showDatePresets=true;renderDatePresets()" onclick="state.showDatePresets=true;renderDatePresets()" onchange="state.draftDate=this.value" class="vip-input w-full text-xs rounded-xl px-3.5 py-2.5 tabular" />
+                <input id="examNameInput" type="text" placeholder="Deneme adı (ör. Özdebir 1)" class="vip-input w-full min-w-0 box-border text-xs rounded-xl px-3.5 py-2.5" />
+                <div class="relative min-w-0 w-full">
+                  <input id="examDateInput" type="date" value="${state.draftDate}" onfocus="state.showDatePresets=true;renderDatePresets()" onclick="state.showDatePresets=true;renderDatePresets()" onchange="state.draftDate=this.value" class="vip-input block w-full min-w-0 max-w-full box-border text-xs rounded-xl px-3.5 py-2.5 tabular" style="-webkit-appearance: none; appearance: none;" />
                   <div id="datePresets" class="${state.showDatePresets ? 'flex' : 'hidden'} flex-wrap gap-1 mt-1.5 p-1.5 rounded-xl bg-[#070d16] border border-[rgba(226,236,248,0.1)]">
                     <button type="button" onclick="setQuickDate(0)" class="btn-ghost text-[10.5px] px-2 py-1 rounded-lg">Bugün</button>
                     <button type="button" onclick="setQuickDate(1)" class="btn-ghost text-[10.5px] px-2 py-1 rounded-lg">Dün</button>
@@ -939,7 +950,7 @@
               <button type="button" onclick="saveExam()" class="btn-gold mt-4 w-full text-xs sm:text-[13px] font-bold py-3 rounded-xl">Denemeyi Kaydet</button>
             </div>
 
-            <div class="vip-card rounded-2xl p-4 sm:p-5">
+            <div class="vip-card rounded-2xl p-4 sm:p-5 overflow-hidden">
               <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-3 leading-none">Geçmiş Denemeler</h3>
               ${list.length === 0
                 ? `<p class="text-xs muted-text">Bu dosyada henüz deneme kaydı yok.</p>`
@@ -962,7 +973,7 @@
           </div>
 
           <!-- SAĞ: KONU SEÇİMİ -->
-          <div class="lg:col-span-4 vip-card rounded-2xl p-4">
+          <div class="lg:col-span-4 min-w-0 overflow-hidden vip-card rounded-2xl p-4">
             <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-2.5 leading-none">Yanlış / Boş Konu Seçimi</h3>
             <div class="flex flex-wrap gap-1.5 mb-3">
               ${et.subs.map(sid => `
