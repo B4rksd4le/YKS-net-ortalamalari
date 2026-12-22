@@ -51,14 +51,25 @@
       background: rgba(162, 25, 25, 0.14);
     }
 
-    /* iPad / Split View AI Panel Yüksekliği (Alt dock payı dahil) */
-    /* iPad / Split View AI Panel Yüksekliği (Alt dock + safe-area payı dahil) */
     /* iPad / Split View AI Panel Yüksekliği (Alt dock + ekstra nefes payı) */
     #aiPanel {
       top: 4.5rem;
       bottom: calc(5.5rem + env(safe-area-inset-bottom));
       height: auto;
       max-height: none;
+    }
+
+    /* Sol Çekmece Menü (Bağımsız kaydırma + üst/alt safe-area payı) */
+    #drawer {
+      top: 0;
+      bottom: calc(4.5rem + env(safe-area-inset-bottom));
+      height: auto;
+      padding-top: env(safe-area-inset-top);
+    }
+    #drawer > div.flex-1 {
+      min-height: 0;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
   </style>
 </head>
@@ -79,8 +90,8 @@
 
   <!-- SOL ÇEKMECE MENÜ -->
   <div id="drawerOverlay" onclick="toggleDrawer()" class="fixed inset-0 bg-black/75 z-40 hidden"></div>
-  <aside id="drawer" class="fixed top-0 left-0 h-full w-72 bg-black border-r border-zinc-800 z-50 transform -translate-x-full transition-transform duration-200 flex flex-col">
-    <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+  <aside id="drawer" class="fixed left-0 w-72 bg-black border-r border-zinc-800 z-50 transform -translate-x-full transition-transform duration-200 flex flex-col overflow-hidden">
+    <div class="shrink-0 p-4 border-b border-zinc-800 flex items-center justify-between">
       <span class="font-bold text-brand">Denemeler ve Dersler</span>
       <button onclick="toggleDrawer()" class="p-1.5 rounded-lg hover:bg-zinc-900 text-white">✕</button>
     </div>
@@ -91,7 +102,7 @@
       </div>
       <div>
         <div class="text-[11px] font-bold uppercase tracking-wider text-brand px-2 mb-1.5">Ders Bazlı Toplu Analiz</div>
-        <div id="subjectMenuList" class="space-y-0.5"></div>
+        <div id="subjectMenuList" class="space-y-0.5 pb-4"></div>
       </div>
     </div>
   </aside>
@@ -105,7 +116,7 @@
 
     <!-- SAĞ AÇILIR KAPANIR AI PANELİ (OVERLAY) -->
     <div id="aiOverlay" onclick="toggleAI()" class="fixed inset-0 bg-black/60 z-30 hidden"></div>
-    <aside id="aiPanel" class="hidden fixed right-0 top-[4.5rem] z-40 flex-col w-full sm:w-96 min-h-0 bg-black border-l border-zinc-800 shadow-2xl overflow-hidden">
+    <aside id="aiPanel" class="hidden fixed right-0 z-40 flex-col w-full sm:w-96 min-h-0 bg-black border-l border-zinc-800 shadow-2xl overflow-hidden">
       <div class="shrink-0 p-3.5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950">
         <div>
           <h2 class="font-bold text-brand text-sm">AI Asistan</h2>
@@ -346,7 +357,7 @@
       aiOpen: false,
       wheel: null,
       messages: [
-        { role: "ai", text: "Merhaba! Ben senin AI kölenim. Netlerini analiz edebilir, çalışma planı çıkarabilir ve API anahtarı eklersen keyfi sorularını da yanıtlayabilirim." }
+        { role: "ai", text: "Merhaba! Ben senin AI asistanınım. Netlerini analiz edebilir, çalışma planı çıkarabilir ve API anahtarı eklersen keyfi sorularını da yanıtlayabilirim." }
       ]
     };
 
@@ -363,6 +374,7 @@
       const closed = d.classList.contains("-translate-x-full");
       d.classList.toggle("-translate-x-full", !closed);
       o.classList.toggle("hidden", !closed);
+      document.body.classList.toggle("overflow-hidden", closed);
     }
 
     function toggleAI() {
