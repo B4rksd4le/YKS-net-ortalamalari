@@ -354,6 +354,7 @@
       draft: {},
       draftTopics: {},
       activeTopicSub: null,
+      openTopicFolder: null, // Seçmeli açılan ders dosyası (kapalı başlar)
       aiOpen: false,
       wheel: null,
       messages: [
@@ -418,11 +419,17 @@
       lbl.className = state.apiKey ? "text-[11px] text-emerald-400" : "text-[11px] text-white/70";
     }
 
+    function toggleTopicFolder(subId) {
+      state.openTopicFolder = state.openTopicFolder === subId ? null : subId;
+      renderStatsAndMain();
+    }
+
     function selectView(mode, id) {
       state.mode = mode;
       state.activeId = id;
       state.draft = {};
       state.draftTopics = {};
+      state.openTopicFolder = null;
       state.wheel = null;
       state.showDatePresets = false;
       if (mode === "exam") {
@@ -462,14 +469,23 @@
         });
       });
 
+      // Dosyalar, doğru/yanlış giriş sırasına göre (allowedSubIds = et.subs) dizilir;
+      // her dosyanın içindeki konular en çok yanlıştan en az yanlışa sıralanır.
       const order = allowedSubIds || SUBJECTS.map(s => s.id);
       return order
         .filter(sid => groups[sid] && Object.keys(groups[sid]).length > 0)
-        .map(sid => ({
-          subId: sid,
-          subName: getSub(sid)?.name || sid,
-          items: Object.values(groups[sid]).sort((a, b) => (b.y - a.y) || (b.b - a.b))
-        }));
+        .map(sid => {
+          const items = Object.values(groups[sid]).sort((a, b) => (b.y - a.y) || (b.b - a.b));
+          const totalY = items.reduce((acc, t) => acc + t.y, 0);
+          const totalB = items.reduce((acc, t) => acc + t.b, 0);
+          return {
+            subId: sid,
+            subName: getSub(sid)?.name || sid,
+            totalY,
+            totalB,
+            items
+          };
+        });
     }
 
     function setQuickDate(offsetDays) {
@@ -587,28 +603,46 @@
         if (!state.draft[activeSub]) state.draft[activeSub] = { d: 0, y: 0 };
 
         main.innerHTML = `
-          <!-- SOL: DERSLERE AYRILMIŞ KONU Y/B -->
+          <!-- SOL: SEÇMELİ AÇILIR DERS DOSYALARI (D/Y SIRASINA GÖRE) -->
           <div class="lg:col-span-3 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
             <h3 class="font-bold text-sm text-brand mb-3">Konu Bazlı Y/B (${et.name})</h3>
             ${groupedTopics.length === 0
               ? `<p class="text-xs text-white/60">Bu deneme dosyasında henüz konu bazlı yanlış/boş kaydı yok.</p>`
-              : `<div class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
-                  ${groupedTopics.map(g => `
-                    <div class="border border-zinc-800 rounded-lg p-2.5 bg-black">
-                      <div class="text-xs font-bold text-brand mb-2">${g.subName}</div>
-                      <div class="space-y-1.5">
-                        ${g.items.map(t => `
-                          <div class="flex items-center justify-between text-xs p-1.5 rounded bg-zinc-950 border border-zinc-900">
-                            <span class="text-white pr-2">${t.name}</span>
-                            <div class="flex gap-1 shrink-0">
-                              <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-brand border border-brand font-bold">${t.y}Y</span>
-                              <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-white border border-zinc-700 font-bold">${t.b}B</span>
-                            </div>
+              : `<div class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+                  ${groupedTopics.map(g => {
+                    const isOpen = state.openTopicFolder === g.subId;
+                    return `
+                      <div class="border ${isOpen ? 'border-brand' : 'border-zinc-800'} rounded-lg bg-black overflow-hidden">
+                        <button
+                          type="button"
+                          onclick="toggleTopicFolder('${g.subId}')"
+                          class="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-zinc-950 transition"
+                        >
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-brand text-xs">${isOpen ? '▾' : '▸'}</span>
+                            <span class="text-xs font-bold text-brand truncate">${g.subName}</span>
                           </div>
-                        `).join("")}
+                          <div class="flex gap-1 shrink-0 ml-2">
+                            <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-brand border border-brand text-[10px] font-bold">${g.totalY}Y</span>
+                            <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-white border border-zinc-700 text-[10px] font-bold">${g.totalB}B</span>
+                          </div>
+                        </button>
+                        ${isOpen ? `
+                          <div class="px-2.5 pb-2.5 pt-1 space-y-1.5 border-t border-zinc-900">
+                            ${g.items.map(t => `
+                              <div class="flex items-center justify-between text-xs p-1.5 rounded bg-zinc-950 border border-zinc-900">
+                                <span class="text-white pr-2">${t.name}</span>
+                                <div class="flex gap-1 shrink-0">
+                                  <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-brand border border-brand font-bold">${t.y}Y</span>
+                                  <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-white border border-zinc-700 font-bold">${t.b}B</span>
+                                </div>
+                              </div>
+                            `).join("")}
+                          </div>
+                        ` : ''}
                       </div>
-                    </div>
-                  `).join("")}
+                    `;
+                  }).join("")}
                 </div>`
             }
           </div>
