@@ -7,15 +7,106 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>YKS Deneme Günlüğü</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background-color: #000000; color: #ffffff; }
-    .text-brand { color: #a21919; }
-    .bg-brand { background-color: #a21919; }
-    .bg-brand:hover { background-color: #861414; }
-    .border-brand { border-color: #a21919; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #000000; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    :root {
+      --bg-obsidian: #070b12;
+      --bg-surface: #0d1420;
+      --bg-elevated: #121b2b;
+      --border-hairline: rgba(168, 200, 240, 0.22);
+      --border-subtle: rgba(226, 236, 248, 0.1);
+      --gold: #a8c8f0;
+      --gold-soft: #d6e7fb;
+      --gold-dim: rgba(168, 200, 240, 0.14);
+      --burgundy: #3b6ea5;
+      --burgundy-deep: #244a75;
+      --ivory: #f1f6fc;
+      --ivory-muted: rgba(226, 236, 248, 0.62);
+    }
+
+    * { -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background-color: var(--bg-obsidian);
+      color: var(--ivory);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background-image:
+        radial-gradient(ellipse 85% 45% at 50% -10%, rgba(168, 200, 240, 0.13), transparent 62%),
+        radial-gradient(ellipse 60% 45% at 100% 100%, rgba(59, 110, 165, 0.1), transparent 62%);
+      background-attachment: fixed;
+    }
+
+    .font-serif-luxury {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      letter-spacing: 0.01em;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .vip-card {
+      background: linear-gradient(180deg, rgba(16, 25, 40, 0.86) 0%, rgba(11, 18, 30, 0.92) 100%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(226, 236, 248, 0.07);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .vip-card-gold {
+      background: linear-gradient(180deg, rgba(22, 36, 56, 0.9) 0%, rgba(12, 20, 34, 0.95) 100%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(168, 200, 240, 0.22);
+    }
+
+    .gold-text { color: var(--gold); }
+    .ivory-text { color: var(--ivory); }
+    .muted-text { color: var(--ivory-muted); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #c9dff7 0%, #86b0e0 100%);
+      color: #07101c;
+      box-shadow: 0 8px 24px -10px rgba(168, 200, 240, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-gold:active { transform: scale(0.985); }
+
+    .btn-burgundy {
+      background: linear-gradient(135deg, #3f76b3 0%, #244a75 100%);
+      color: var(--ivory);
+      border: 1px solid rgba(168, 200, 240, 0.32);
+      box-shadow: 0 8px 24px -10px rgba(59, 110, 165, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .btn-burgundy:hover { filter: brightness(1.08); }
+    .btn-burgundy:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: rgba(13, 20, 32, 0.88);
+      color: var(--ivory);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+    }
+    .btn-ghost:hover { border-color: var(--border-hairline); background: #162235; }
+    .btn-ghost:active { transform: scale(0.98); }
+
+    .vip-input {
+      background: #09101a;
+      color: var(--ivory);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .vip-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(168, 200, 240, 0.16);
+    }
+    .vip-input::placeholder { color: rgba(226, 236, 248, 0.35); }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(168, 200, 240, 0.25); border-radius: 9999px; }
 
     /* Döndürmeli Çark (Wheel) */
     .wheel-wrap {
@@ -42,27 +133,48 @@
     .wheel-band {
       pointer-events: none;
       position: absolute;
-      left: 0;
-      right: 0;
+      left: 10px;
+      right: 10px;
       top: 58px;
       height: 40px;
-      border-top: 1px solid #a21919;
-      border-bottom: 1px solid #a21919;
-      background: rgba(162, 25, 25, 0.14);
+      border-radius: 10px;
+      border-top: 1px solid rgba(168, 200, 240, 0.55);
+      border-bottom: 1px solid rgba(168, 200, 240, 0.55);
+      background: linear-gradient(90deg, rgba(168, 200, 240, 0.04), rgba(168, 200, 240, 0.14), rgba(168, 200, 240, 0.04));
     }
 
-    /* iPad / Split View AI Panel Yüksekliği (Alt dock + ekstra nefes payı) */
+    /* Monogram */
+    .monogram-badge {
+      background: linear-gradient(145deg, #16243a 0%, #09101b 100%);
+      border: 1px solid rgba(168, 200, 240, 0.55);
+      box-shadow: 0 0 0 1px rgba(168, 200, 240, 0.14) inset, 0 8px 20px -8px rgba(0, 0, 0, 0.9);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-reveal { animation: fadeSlide 0.18s ease-out; }
+
+    /* Opak Alt Kontrol Bölmesi */
+    .vip-dock {
+      background-color: #080d16;
+      border-top: 1px solid rgba(168, 200, 240, 0.22);
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.85);
+    }
+
+    /* iPad / Split View AI Panel Yüksekliği */
     #aiPanel {
-      top: 4.5rem;
-      bottom: calc(5.5rem + env(safe-area-inset-bottom));
+      top: 4.85rem;
+      bottom: calc(5.2rem + env(safe-area-inset-bottom));
       height: auto;
       max-height: none;
     }
 
-    /* Sol Çekmece Menü (Bağımsız kaydırma + üst/alt safe-area payı) */
+    /* Sol Çekmece Menü (Bağımsız kaydırma + safe-area) */
     #drawer {
       top: 0;
-      bottom: calc(4.5rem + env(safe-area-inset-bottom));
+      bottom: calc(4.6rem + env(safe-area-inset-bottom));
       height: auto;
       padding-top: env(safe-area-inset-top);
     }
@@ -73,146 +185,150 @@
     }
   </style>
 </head>
-<body class="bg-black text-white min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
 
-  <!-- ÜST BAR (BÜYÜTÜLMÜŞ LOGO) -->
-  <header class="bg-black border-b border-zinc-800 sticky top-0 z-30 h-[4.5rem] px-5 flex items-center justify-between">
-    <div class="flex items-center gap-3.5">
-      <div class="w-11 h-11 rounded-xl bg-zinc-950 border-2 border-brand flex items-center justify-center shrink-0">
-        <span class="font-black text-brand text-lg tracking-tight">YK</span>
+  <!-- ARKA PLAN KAR YAĞIŞI ANİMASYONU -->
+  <canvas id="shimmerCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- ÜST BAR (ŞEFFAF & SAYFAYLA BİRLİKTE KAYAR) -->
+  <header class="relative z-30 h-[4.85rem] px-5 sm:px-7 flex items-center justify-between bg-transparent border-b border-[rgba(168,200,240,0.18)]">
+    <div class="flex items-center gap-4 min-w-0">
+      <div class="monogram-badge w-12 h-12 rounded-2xl flex items-center justify-center shrink-0">
+        <span class="font-serif-luxury font-bold gold-text text-2xl tracking-[0.06em] leading-none">YK</span>
       </div>
-      <div>
-        <h1 class="font-extrabold text-brand text-xl sm:text-2xl leading-tight tracking-tight">YKS Deneme Günlüğü</h1>
-        <p id="activeSubtitle" class="text-xs sm:text-sm text-white/80">TYT Genel Deneme</p>
+      <div class="min-w-0">
+        <h1 class="font-serif-luxury font-semibold ivory-text text-2xl sm:text-[1.85rem] leading-none tracking-[0.02em] truncate">
+          YKS <span class="gold-text italic">Deneme Günlüğü</span>
+        </h1>
+        <div class="flex items-center gap-2 mt-1">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#a8c8f0]"></span>
+          <p id="activeSubtitle" class="text-[11px] sm:text-xs tracking-[0.08em] uppercase muted-text truncate">TYT Genel Deneme</p>
+        </div>
       </div>
+    </div>
+    <div class="hidden sm:flex items-center gap-2.5 shrink-0">
+      <span class="text-[10px] tracking-[0.18em] uppercase gold-text/90 px-3 py-1.5 rounded-full border border-[rgba(168,200,240,0.28)] bg-[#0c1421]/85">❄️ Kış Özel Sürümü</span>
     </div>
   </header>
 
   <!-- SOL ÇEKMECE MENÜ -->
-  <div id="drawerOverlay" onclick="toggleDrawer()" class="fixed inset-0 bg-black/75 z-40 hidden"></div>
-  <aside id="drawer" class="fixed left-0 w-72 bg-black border-r border-zinc-800 z-50 transform -translate-x-full transition-transform duration-200 flex flex-col overflow-hidden">
-    <div class="shrink-0 p-4 border-b border-zinc-800 flex items-center justify-between">
-      <span class="font-bold text-brand">Denemeler ve Dersler</span>
-      <button onclick="toggleDrawer()" class="p-1.5 rounded-lg hover:bg-zinc-900 text-white">✕</button>
-    </div>
-    <div class="flex-1 overflow-y-auto p-3 space-y-5">
+  <div id="drawerOverlay" onclick="toggleDrawer()" class="fixed inset-0 bg-black/80 backdrop-blur-[2px] z-40 hidden"></div>
+  <aside id="drawer" class="fixed left-0 w-72 sm:w-80 bg-[#0a111c] border-r border-[rgba(168,200,240,0.2)] z-50 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col overflow-hidden shadow-2xl">
+    <div class="shrink-0 px-5 py-4 border-b border-[rgba(226,236,248,0.08)] flex items-center justify-between">
       <div>
-        <div class="text-[11px] font-bold uppercase tracking-wider text-brand px-2 mb-1.5">Deneme Dosyaları</div>
-        <div id="examMenuList" class="space-y-0.5"></div>
+        <span class="font-serif-luxury text-xl font-semibold gold-text tracking-wide block leading-none">Arşiv &amp; Dersler</span>
+        <span class="text-[10px] uppercase tracking-[0.16em] muted-text">Deneme &amp; Çalışma</span>
       </div>
+      <button type="button" onclick="toggleDrawer()" class="w-8 h-8 rounded-full flex items-center justify-center muted-text hover:text-[#f1f6fc] hover:bg-white/5 transition" aria-label="Menüyü Kapat">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-6">
       <div>
-        <div class="text-[11px] font-bold uppercase tracking-wider text-brand px-2 mb-1.5">Ders Bazlı Toplu Analiz</div>
-        <div id="subjectMenuList" class="space-y-0.5 pb-4"></div>
+        <div class="text-[10px] font-semibold uppercase tracking-[0.2em] gold-text/85 px-2.5 mb-2">Deneme Dosyaları</div>
+        <div id="examMenuList" class="space-y-1"></div>
+      </div>
+      <div class="border-t border-[rgba(226,236,248,0.07)] pt-4">
+        <div class="text-[10px] font-semibold uppercase tracking-[0.2em] gold-text/85 px-2.5 mb-2">Ders Bazlı Toplu Analiz</div>
+        <div id="subjectMenuList" class="space-y-1 pb-5"></div>
       </div>
     </div>
   </aside>
 
   <!-- ANA İÇERİK -->
-  <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative pb-24">
-    <main class="flex-1 p-4 space-y-4 overflow-x-hidden">
+  <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative z-10 pb-24">
+    <main class="flex-1 p-4 sm:p-5 space-y-4 overflow-x-hidden">
       <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3"></div>
       <div id="mainContent" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"></div>
     </main>
 
-    <!-- SAĞ AÇILIR KAPANIR AI PANELİ (OVERLAY) -->
-    <div id="aiOverlay" onclick="toggleAI()" class="fixed inset-0 bg-black/60 z-30 hidden"></div>
-    <aside id="aiPanel" class="hidden fixed right-0 z-40 flex-col w-full sm:w-96 min-h-0 bg-black border-l border-zinc-800 shadow-2xl overflow-hidden">
-      <div class="shrink-0 p-3.5 border-b border-zinc-800 flex items-center justify-between bg-zinc-950">
-        <div>
-          <h2 class="font-bold text-brand text-sm">AI Asistan</h2>
-          <p id="aiModeLabel" class="text-[11px] text-white/70">Yerel mod (API anahtarı ekleyebilirsin)</p>
+    <!-- SAĞ AÇILIR KAPANIR AI ASİSTAN PANELİ -->
+    <div id="aiOverlay" onclick="toggleAI()" class="fixed inset-0 bg-black/65 backdrop-blur-[1px] z-30 hidden"></div>
+    <aside id="aiPanel" class="hidden fixed right-0 z-40 flex-col w-full sm:w-[25rem] min-h-0 bg-[#0b1320]/95 backdrop-blur-xl border-l border-[rgba(168,200,240,0.24)] shadow-2xl overflow-hidden">
+      <div class="shrink-0 px-4 py-3.5 border-b border-[rgba(226,236,248,0.09)] flex items-center justify-between bg-[#0f1929]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[rgba(168,200,240,0.14)] border border-[rgba(168,200,240,0.35)] flex items-center justify-center gold-text text-xs font-serif-luxury font-bold">❄</div>
+          <div>
+            <h2 class="font-serif-luxury text-lg font-semibold gold-text leading-none">Danışman AI</h2>
+            <p id="aiModeLabel" class="text-[10px] gold-text/85 mt-0.5 tracking-wide">Akıllı Asistan • API'siz Doğrudan Çalışır</p>
+          </div>
         </div>
         <div class="flex items-center gap-1">
-          <button onclick="toggleApiSettings()" class="p-1.5 rounded-lg hover:bg-zinc-900 text-white" title="Gemini API Ayarları">⚙️</button>
-          <button onclick="toggleAI()" class="p-1.5 rounded-lg hover:bg-zinc-900 text-white" title="Kapat">✕</button>
+          <button type="button" onclick="toggleApiSettings()" class="w-8 h-8 rounded-lg hover:bg-white/5 flex items-center justify-center muted-text hover:text-[#f1f6fc] transition" title="Gemini API Ayarları">⚙️</button>
+          <button type="button" onclick="toggleAI()" class="w-8 h-8 rounded-lg hover:bg-white/5 flex items-center justify-center muted-text hover:text-[#f1f6fc] transition" title="Kapat">✕</button>
         </div>
       </div>
 
-      <div id="apiSettingsBox" class="shrink-0 hidden p-3 bg-zinc-950 border-b border-zinc-800 space-y-2 text-xs">
-        <div class="font-semibold text-brand">Gerçek Yapay Zeka (Gemini API)</div>
-        <p class="text-white/70 text-[11px]">Keyfi sorulara cevap ve derin analiz için Gemini API anahtarını buraya yapıştır (sadece tarayıcında saklanır):</p>
-        <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full bg-black border border-zinc-700 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand" />
+      <!-- İsteğe Bağlı Gemini API Ayar Kutusu -->
+      <div id="apiSettingsBox" class="shrink-0 hidden p-3.5 bg-[#0e1726] border-b border-[rgba(226,236,248,0.08)] space-y-2.5 text-xs anim-reveal">
+        <div class="font-serif-luxury text-base font-semibold gold-text leading-none">Gemini API Ayarları</div>
+        <p class="muted-text text-[11px] leading-relaxed">Gerçek yapay zeka ile sınırsız sohbet ve derin analiz için anahtarını yapıştır (yalnızca tarayıcında saklanır):</p>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." class="vip-input w-full rounded-xl px-3 py-2 text-xs" />
         <div class="flex gap-2">
-          <button onclick="saveApiKey()" class="flex-1 bg-brand text-white py-1.5 rounded-lg font-medium">Kaydet</button>
-          <button onclick="clearApiKey()" class="px-3 bg-zinc-900 border border-zinc-700 text-white py-1.5 rounded-lg">Temizle</button>
+          <button type="button" onclick="saveApiKey()" class="btn-gold flex-1 py-2 rounded-xl text-xs font-bold">Kaydet</button>
+          <button type="button" onclick="clearApiKey()" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-medium">Temizle</button>
         </div>
       </div>
 
-      <div id="aiMessages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 space-y-3 text-xs"></div>
+      <!-- Bağımsız Kayan Mesaj Alanı -->
+      <div id="aiMessages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 text-xs leading-relaxed"></div>
 
-      <div class="shrink-0 p-2 border-t border-zinc-800 flex flex-wrap gap-1.5 bg-zinc-950">
-        <button onclick="askQuick('En çok yanlış yaptığım konular neler?')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">En çok yanlış?</button>
-        <button onclick="askQuick('Genel net ortalamam nasıl?')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">Ortalamalarım</button>
-        <button onclick="askQuick('Bana bu hafta için çalışma planı yap')" class="text-[11px] bg-black border border-zinc-700 text-white px-2 py-1 rounded-full hover:border-brand">Çalışma planı</button>
+      <!-- Hızlı Sorular -->
+      <div class="shrink-0 px-3 py-2 border-t border-[rgba(226,236,248,0.07)] flex flex-wrap gap-1.5 bg-[#0e1726]">
+        <button type="button" onclick="askQuick('En çok yanlış yaptığım konular neler?')" class="text-[10.5px] px-2.5 py-1 rounded-full border border-[rgba(168,200,240,0.28)] bg-[#0a121f] ivory-text hover:border-[#a8c8f0] transition">En çok yanlış?</button>
+        <button type="button" onclick="askQuick('Genel net ortalamam nasıl?')" class="text-[10.5px] px-2.5 py-1 rounded-full border border-[rgba(168,200,240,0.28)] bg-[#0a121f] ivory-text hover:border-[#a8c8f0] transition">Ortalamalarım</button>
+        <button type="button" onclick="askQuick('Bana bu hafta için çalışma planı yap')" class="text-[10.5px] px-2.5 py-1 rounded-full border border-[rgba(168,200,240,0.28)] bg-[#0a121f] ivory-text hover:border-[#a8c8f0] transition">Çalışma planı</button>
       </div>
 
-      <form onsubmit="handleAIChat(event)" class="shrink-0 p-3 border-t border-zinc-800 flex gap-2 bg-black">
-        <input id="aiInput" type="text" placeholder="İstediğin her şeyi sor..." class="flex-1 min-w-0 text-xs bg-zinc-950 border border-zinc-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-brand placeholder-zinc-500" />
-        <button id="aiSendBtn" type="submit" class="shrink-0 bg-brand text-white text-xs font-semibold px-3 py-2 rounded-lg">Gönder</button>
+      <!-- Mesaj Giriş -->
+      <form onsubmit="handleAIChat(event)" class="shrink-0 p-3 border-t border-[rgba(226,236,248,0.09)] flex gap-2 bg-[#080e18]">
+        <input id="aiInput" type="text" placeholder="Strateji veya soru yaz..." class="vip-input flex-1 min-w-0 text-xs rounded-xl px-3.5 py-2.5" />
+        <button id="aiSendBtn" type="submit" class="btn-burgundy shrink-0 text-xs font-semibold px-4 py-2.5 rounded-xl">Gönder</button>
       </form>
     </aside>
   </div>
 
-  <!-- ALT AYRI KONTROL BÖLMESİ (ŞEFFAF DEĞİL) -->
-  <nav class="fixed bottom-0 left-0 right-0 z-50 bg-black border-t-2 border-zinc-800 px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
+  <!-- ALT AYRI KONTROL BÖLMESİ (OPAK) -->
+  <nav class="vip-dock fixed bottom-0 left-0 right-0 z-50 px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
     <div class="max-w-[1600px] mx-auto flex items-center gap-2">
-      <button
-        type="button"
-        onclick="toggleDrawer()"
-        aria-label="Menü"
-        title="Menü"
-        class="h-11 px-3.5 rounded-xl bg-zinc-950 border border-zinc-700 hover:border-brand text-white flex items-center justify-center shrink-0 active:scale-95 transition"
-      >
+      <button type="button" onclick="toggleDrawer()" aria-label="Menü" title="Menü" class="btn-ghost h-11 px-3.5 rounded-xl flex items-center justify-center shrink-0">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
       </button>
-
-      <button
-        type="button"
-        onclick="exportData()"
-        class="flex-1 h-11 rounded-xl bg-zinc-950 border border-zinc-700 hover:border-brand text-white text-xs sm:text-sm font-semibold active:scale-95 transition"
-      >
-        Yedekle
-      </button>
-
-      <label class="flex-1 h-11 rounded-xl bg-zinc-950 border border-zinc-700 hover:border-brand text-white text-xs sm:text-sm font-semibold flex items-center justify-center cursor-pointer active:scale-95 transition">
+      <button type="button" id="dockStudyBtn" onclick="selectView('study','study_log', false)" class="btn-ghost flex-1 h-11 rounded-xl text-[11px] sm:text-sm font-semibold px-1 truncate">⏱ Çalışma</button>
+      <button type="button" onclick="exportData()" class="btn-ghost flex-1 h-11 rounded-xl text-[11px] sm:text-sm font-semibold px-1">Yedekle</button>
+      <label class="btn-ghost flex-1 h-11 rounded-xl text-[11px] sm:text-sm font-semibold flex items-center justify-center cursor-pointer px-1">
         Yükle
         <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
       </label>
-
-      <button
-        type="button"
-        onclick="toggleAI()"
-        class="flex-1 h-11 rounded-xl bg-brand text-white text-xs sm:text-sm font-bold active:scale-95 transition"
-      >
-        AI Asistan
-      </button>
+      <button type="button" onclick="toggleAI()" class="btn-burgundy flex-1 h-11 rounded-xl text-[11px] sm:text-sm font-bold px-1">AI Asistan</button>
     </div>
   </nav>
 
   <!-- DÖNDÜRMELİ ÇARK (WHEEL) MODAL -->
-  <div id="wheelModal" onclick="if(event.target===this)closeWheel()" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-zinc-950 border border-brand rounded-2xl p-4 space-y-3 shadow-2xl">
+  <div id="wheelModal" onclick="if(event.target===this)closeWheel()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-xs vip-card-gold rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <div>
-          <div id="wheelTitle" class="text-sm font-bold text-brand">Seçim</div>
-          <div id="wheelSub" class="text-[11px] text-white/70">Çarkı kaydırıp seç</div>
+          <div id="wheelTitle" class="font-serif-luxury text-lg font-semibold gold-text leading-none">Seçim</div>
+          <div id="wheelSub" class="text-[11px] muted-text mt-1">Çarkı kaydırıp seç</div>
         </div>
-        <button onclick="closeWheel()" class="text-white/70 hover:text-white px-2 py-1">✕</button>
+        <button type="button" onclick="closeWheel()" class="w-8 h-8 rounded-full hover:bg-white/5 muted-text hover:text-[#f1f6fc]">✕</button>
       </div>
 
-      <div class="relative rounded-xl bg-black border border-zinc-800 overflow-hidden">
+      <div class="relative rounded-xl bg-[#070d16] border border-[rgba(226,236,248,0.08)] overflow-hidden">
         <div class="wheel-band"></div>
         <div id="wheelList" class="wheel-wrap" onscroll="onWheelScroll()"></div>
       </div>
 
       <div class="flex gap-2">
-        <button type="button" onclick="applyWheelValue(0)" class="px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-white text-xs font-semibold">Sıfırla</button>
-        <button type="button" onclick="confirmWheel()" class="flex-1 py-2 rounded-lg bg-brand text-white text-xs font-bold">Onayla</button>
+        <button type="button" onclick="applyWheelValue(0)" class="btn-ghost px-3.5 py-2.5 rounded-xl text-xs font-semibold">Sıfırla</button>
+        <button type="button" onclick="confirmWheel()" class="btn-gold flex-1 py-2.5 rounded-xl text-xs font-bold">Onayla</button>
       </div>
     </div>
   </div>
+
+  <!-- BİLDİRİM TOAST (alert yerine) -->
+  <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-xl vip-card-gold text-xs ivory-text font-medium shadow-2xl"></div>
 
   <script>
     const TOPICS = {
@@ -232,7 +348,7 @@
         "Fonksiyonlar", "Polinomlar", "2. Dereceden Denklemler", "Permütasyon ve Kombinasyon", "Olasılık",
         "Veri – İstatistik", "Doğruda ve Üçgende Açılar", "Özel Üçgenler", "Açıortay – Kenarortay",
         "Eşlik ve Benzerlik", "Üçgende Alan", "Üçgende Merkezler", "Açı Kenar Bağıntıları", "Çokgenler",
-        "Özel Dörtgenler", "Çember ve Daire", "Analitik Geometri (Noktanın ve Doğrunun Analitiği)", "Katı Cisimler"
+        "Özel Dörtgenler", "Çember ve Daire", "Analitik Geometri", "Katı Cisimler"
       ],
       tyt_fizik: [
         "Fizik Bilimine Giriş", "Madde ve Özellikleri", "Sıvıların Kaldırma Kuvveti", "Basınç",
@@ -342,29 +458,50 @@
     ];
 
     const STORAGE_KEY = "yks_net_takip_v4";
+    const STUDY_STORAGE_KEY = "yks_study_logs_v1";
     const API_KEY_STORAGE = "yks_gemini_api_key";
 
     let state = {
       exams: JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"),
+      studyLogs: JSON.parse(localStorage.getItem(STUDY_STORAGE_KEY) || "[]"),
       apiKey: localStorage.getItem(API_KEY_STORAGE) || "",
       mode: "exam",
       activeId: "tyt_genel",
       draftDate: new Date().toISOString().slice(0, 10),
+      studyDraftDate: new Date().toISOString().slice(0, 10),
       showDatePresets: false,
       draft: {},
       draftTopics: {},
       activeTopicSub: null,
-      openTopicFolder: null, // Seçmeli açılan ders dosyası (kapalı başlar)
+      openTopicFolder: null,
       aiOpen: false,
       wheel: null,
       messages: [
-        { role: "ai", text: "Merhaba! Ben senin AI asistanınım. Netlerini analiz edebilir, çalışma planı çıkarabilir ve API anahtarı eklersen keyfi sorularını da yanıtlayabilirim." }
+        { role: "ai", text: "Hoş geldin. API anahtarı gerekmeden doğrudan deneme ve çalışma saati verilerinle çalışıyorum. İstersen ⚙️ ayarlarından Gemini API anahtarı da ekleyebilirsin." }
       ]
     };
 
     let wheelScrollTimer = null;
+    let toastTimer = null;
 
-    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.exams)); }
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 2600);
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.exams));
+        localStorage.setItem(STUDY_STORAGE_KEY, JSON.stringify(state.studyLogs));
+      } catch (err) {
+        showToast("Kaydetme hatası: Depolama alanı dolu olabilir.");
+      }
+    }
+
     function getSub(id) { return SUBJECTS.find(s => s.id === id); }
     function getExamType(id) { return EXAM_TYPES.find(e => e.id === id); }
     function calcNet(d, y) { return Number((d - y / 4).toFixed(2)); }
@@ -404,6 +541,7 @@
       localStorage.setItem(API_KEY_STORAGE, state.apiKey);
       document.getElementById("apiSettingsBox").classList.add("hidden");
       updateApiLabel();
+      showToast(state.apiKey ? "Gemini API anahtarı kaydedildi." : "Anahtar temizlendi.");
     }
 
     function clearApiKey() {
@@ -411,12 +549,18 @@
       localStorage.removeItem(API_KEY_STORAGE);
       document.getElementById("apiKeyInput").value = "";
       updateApiLabel();
+      showToast("API anahtarı silindi, yerel moda geçildi.");
     }
 
     function updateApiLabel() {
       const lbl = document.getElementById("aiModeLabel");
-      lbl.textContent = state.apiKey ? "Gemini AI aktif (verilerinle düşünür & sohbet eder)" : "Yerel mod (API anahtarı ekleyebilirsin)";
-      lbl.className = state.apiKey ? "text-[11px] text-emerald-400" : "text-[11px] text-white/70";
+      if (!lbl) return;
+      lbl.textContent = state.apiKey
+        ? "Gemini AI aktif • Verilerinle düşünür"
+        : "Akıllı Asistan • API'siz Doğrudan Çalışır";
+      lbl.className = state.apiKey
+        ? "text-[10px] text-emerald-300 mt-0.5 tracking-wide"
+        : "text-[10px] gold-text/85 mt-0.5 tracking-wide";
     }
 
     function toggleTopicFolder(subId) {
@@ -424,7 +568,7 @@
       renderStatsAndMain();
     }
 
-    function selectView(mode, id) {
+    function selectView(mode, id, closeDrawer = true) {
       state.mode = mode;
       state.activeId = id;
       state.draft = {};
@@ -437,19 +581,34 @@
         state.activeTopicSub = et.subs[0];
         et.subs.forEach(s => { state.draft[s] = { d: 0, y: 0 }; state.draftTopics[s] = {}; });
       }
-      toggleDrawer();
+      if (closeDrawer) {
+        const d = document.getElementById("drawer");
+        if (d && !d.classList.contains("-translate-x-full")) toggleDrawer();
+      }
       render();
     }
 
     function renderMenus() {
+      const dockStudyBtn = document.getElementById("dockStudyBtn");
+      if (dockStudyBtn) {
+        const activeStudy = state.mode === "study";
+        dockStudyBtn.className = `flex-1 h-11 rounded-xl text-[11px] sm:text-sm font-semibold px-1 truncate transition ${activeStudy ? 'btn-gold' : 'btn-ghost'}`;
+      }
+
       document.getElementById("examMenuList").innerHTML = EXAM_TYPES.map(e => {
         const active = state.mode === "exam" && state.activeId === e.id;
-        return `<button onclick="selectView('exam','${e.id}')" class="w-full text-left px-3 py-2 rounded-lg text-sm transition ${active ? 'bg-zinc-900 text-brand font-semibold border border-brand' : 'text-white hover:bg-zinc-900'}">${e.name}</button>`;
+        return `<button type="button" onclick="selectView('exam','${e.id}')" class="w-full text-left px-3 py-2.5 rounded-xl text-[13px] transition flex items-center justify-between ${active ? 'bg-[rgba(168,200,240,0.14)] gold-text font-semibold border border-[rgba(168,200,240,0.4)]' : 'ivory-text/85 hover:bg-white/[0.04] border border-transparent'}">
+          <span>${e.name}</span>
+          ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-[#a8c8f0]"></span>' : ''}
+        </button>`;
       }).join("");
 
       document.getElementById("subjectMenuList").innerHTML = SUBJECTS.map(s => {
         const active = state.mode === "subject" && state.activeId === s.id;
-        return `<button onclick="selectView('subject','${s.id}')" class="w-full text-left px-3 py-2 rounded-lg text-sm transition ${active ? 'bg-zinc-900 text-brand font-semibold border border-brand' : 'text-white hover:bg-zinc-900'}">${s.name}</button>`;
+        return `<button type="button" onclick="selectView('subject','${s.id}')" class="w-full text-left px-3 py-2 rounded-xl text-[13px] transition flex items-center justify-between ${active ? 'bg-[rgba(168,200,240,0.14)] gold-text font-semibold border border-[rgba(168,200,240,0.4)]' : 'ivory-text/80 hover:bg-white/[0.04] border border-transparent'}">
+          <span>${s.name}</span>
+          ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-[#a8c8f0]"></span>' : ''}
+        </button>`;
       }).join("");
     }
 
@@ -469,20 +628,16 @@
         });
       });
 
-      // Dosyalar, doğru/yanlış giriş sırasına göre (allowedSubIds = et.subs) dizilir;
-      // her dosyanın içindeki konular en çok yanlıştan en az yanlışa sıralanır.
       const order = allowedSubIds || SUBJECTS.map(s => s.id);
       return order
         .filter(sid => groups[sid] && Object.keys(groups[sid]).length > 0)
         .map(sid => {
           const items = Object.values(groups[sid]).sort((a, b) => (b.y - a.y) || (b.b - a.b));
-          const totalY = items.reduce((acc, t) => acc + t.y, 0);
-          const totalB = items.reduce((acc, t) => acc + t.b, 0);
           return {
             subId: sid,
             subName: getSub(sid)?.name || sid,
-            totalY,
-            totalB,
+            totalY: items.reduce((a, t) => a + t.y, 0),
+            totalB: items.reduce((a, t) => a + t.b, 0),
             items
           };
         });
@@ -512,16 +667,13 @@
       const list = document.getElementById("wheelList");
       const items = Array.from({ length: maxSelectable + 1 }, (_, i) => i);
       list.innerHTML = `<div class="wheel-pad"></div>` + items.map(n => `
-        <div data-val="${n}" onclick="scrollWheelTo(${n})" class="wheel-item ${n === val ? 'text-brand' : 'text-white/75'}">${n}</div>
+        <div data-val="${n}" onclick="scrollWheelTo(${n})" class="wheel-item ${n === val ? 'gold-text' : 'muted-text'}">${n}</div>
       `).join("") + `<div class="wheel-pad"></div>`;
 
       const modal = document.getElementById("wheelModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-
-      requestAnimationFrame(() => {
-        list.scrollTop = val * 40;
-      });
+      requestAnimationFrame(() => { list.scrollTop = val * 40; });
     }
 
     function scrollWheelTo(n) {
@@ -534,7 +686,7 @@
     function highlightWheelItem(n) {
       document.querySelectorAll("#wheelList .wheel-item").forEach(el => {
         const v = Number(el.dataset.val);
-        el.className = `wheel-item ${v === n ? 'text-brand scale-110' : 'text-white/60'}`;
+        el.className = `wheel-item ${v === n ? 'gold-text scale-110' : 'muted-text'}`;
       });
     }
 
@@ -545,9 +697,7 @@
       state.wheel.value = n;
       highlightWheelItem(n);
       clearTimeout(wheelScrollTimer);
-      wheelScrollTimer = setTimeout(() => {
-        list.scrollTo({ top: n * 40, behavior: "smooth" });
-      }, 90);
+      wheelScrollTimer = setTimeout(() => { list.scrollTo({ top: n * 40, behavior: "smooth" }); }, 90);
     }
 
     function applyWheelValue(val) {
@@ -573,10 +723,101 @@
       modal.classList.remove("flex");
     }
 
+    function fmtDur(m) {
+      const h = Math.floor(m / 60);
+      const min = m % 60;
+      if (!h) return `${min} dk`;
+      return min ? `${h} sa ${min} dk` : `${h} sa`;
+    }
+
     function renderStatsAndMain() {
       const subtitle = document.getElementById("activeSubtitle");
       const statsGrid = document.getElementById("statsGrid");
       const main = document.getElementById("mainContent");
+
+      if (state.mode === "study") {
+        subtitle.textContent = "Çalışma Saatleri Takibi";
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const now = new Date();
+        const weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).toISOString().slice(0, 10);
+
+        const totalMin = state.studyLogs.reduce((a, l) => a + l.minutes, 0);
+        const todayMin = state.studyLogs.filter(l => l.date === todayStr).reduce((a, l) => a + l.minutes, 0);
+        const weekMin = state.studyLogs.filter(l => l.date >= weekAgo).reduce((a, l) => a + l.minutes, 0);
+        const uniqueDays = new Set(state.studyLogs.map(l => l.date)).size;
+        const dailyAvgMin = uniqueDays ? Math.round(totalMin / uniqueDays) : 0;
+
+        statsGrid.innerHTML = [
+          ["Bugün", fmtDur(todayMin), true],
+          ["Son 7 Gün", fmtDur(weekMin), false],
+          ["Toplam Süre", fmtDur(totalMin), false],
+          ["Günlük Ort.", fmtDur(dailyAvgMin), false],
+          ["Kayıt Sayısı", state.studyLogs.length, false]
+        ].map(([lbl, val, highlight]) => `
+          <div class="${highlight ? 'vip-card-gold' : 'vip-card'} rounded-2xl p-4 relative overflow-hidden">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.16em] ${highlight ? 'gold-text' : 'muted-text'}">${lbl}</div>
+            <div class="text-xl sm:text-2xl font-semibold tabular ivory-text mt-1.5 leading-none">${val}</div>
+            ${highlight ? '<div class="absolute right-3 top-3 w-1.5 h-1.5 rounded-full bg-[#a8c8f0]"></div>' : ''}
+          </div>
+        `).join("");
+
+        main.innerHTML = `
+          <div class="lg:col-span-5 vip-card rounded-2xl p-4 sm:p-5 space-y-4 overflow-hidden">
+            <div class="flex items-baseline justify-between">
+              <h3 class="font-serif-luxury text-xl font-semibold gold-text leading-none">Yeni Çalışma Kaydı</h3>
+              <span class="text-[10px] uppercase tracking-[0.14em] muted-text">Denemelerden Ayrı</span>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block text-[10px] uppercase tracking-[0.14em] muted-text mb-1.5">Tarih</label>
+                <input id="studyDateInput" type="date" value="${state.studyDraftDate}" onchange="state.studyDraftDate=this.value" class="vip-input block w-full min-w-0 max-w-full box-border rounded-xl px-3.5 py-2.5 tabular" style="-webkit-appearance: none; appearance: none;" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] uppercase tracking-[0.14em] muted-text mb-1.5">Saat</label>
+                  <input id="studyHoursInput" type="number" min="0" max="24" value="1" class="vip-input w-full min-w-0 rounded-xl px-3.5 py-2.5 tabular" />
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase tracking-[0.14em] muted-text mb-1.5">Dakika</label>
+                  <input id="studyMinutesInput" type="number" min="0" max="59" value="30" class="vip-input w-full min-w-0 rounded-xl px-3.5 py-2.5 tabular" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-[0.14em] muted-text mb-1.5">Not (İsteğe Bağlı)</label>
+                <input id="studyNoteInput" type="text" placeholder="Ör. Türev testleri çözüldü" class="vip-input w-full min-w-0 rounded-xl px-3.5 py-2.5" />
+              </div>
+              <button type="button" onclick="saveStudyLog()" class="btn-gold w-full py-3 rounded-xl text-xs sm:text-[13px] font-bold tracking-wide">
+                Çalışmayı Kaydet
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 vip-card rounded-2xl p-4 sm:p-5">
+            <div class="flex items-baseline justify-between mb-3.5">
+              <h3 class="font-serif-luxury text-xl font-semibold gold-text leading-none">Çalışma Geçmişi</h3>
+              <span class="text-[10px] uppercase tracking-[0.14em] muted-text tabular">${state.studyLogs.length} Kayıt</span>
+            </div>
+            ${state.studyLogs.length === 0
+              ? `<p class="text-xs muted-text py-2">Henüz çalışma saati kaydın yok. Soldaki formdan ilk kaydını ekleyebilirsin.</p>`
+              : `<div class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+                  ${state.studyLogs.map(l => `
+                    <div class="flex items-center justify-between px-3.5 py-3 rounded-xl bg-[#09111d] border border-[rgba(226,236,248,0.08)] text-xs hover:border-[rgba(168,200,240,0.3)] transition">
+                      <div class="min-w-0 pr-3">
+                        <div class="font-semibold ivory-text truncate">${l.note || 'Çalışma Kaydı'}</div>
+                        <div class="text-[11px] muted-text tabular mt-0.5">${l.date}</div>
+                      </div>
+                      <div class="flex items-center gap-3 shrink-0">
+                        <span class="font-semibold text-sm gold-text tabular">${fmtDur(l.minutes)}</span>
+                        <button type="button" onclick="deleteStudyLog('${l.id}')" class="w-7 h-7 rounded-lg hover:bg-[rgba(59,110,165,0.22)] muted-text hover:text-[#f1f6fc] flex items-center justify-center transition" aria-label="Sil">✕</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>`
+            }
+          </div>
+        `;
+        return;
+      }
 
       if (state.mode === "exam") {
         const et = getExamType(state.activeId);
@@ -590,12 +831,16 @@
         const totalY = list.reduce((a, e) => a + e.totalY, 0);
 
         statsGrid.innerHTML = [
-          ["Ortalama Net", avg], ["Son Deneme", last], ["En Yüksek", best],
-          ["Deneme Sayısı", list.length], ["Toplam Yanlış", totalY]
-        ].map(([lbl, val]) => `
-          <div class="p-3 rounded-xl border border-zinc-800 bg-zinc-950">
-            <div class="text-[11px] font-semibold text-brand">${lbl}</div>
-            <div class="text-xl font-bold text-white mt-0.5">${val}</div>
+          ["Ortalama Net", avg, true],
+          ["Son Deneme", last, false],
+          ["En Yüksek", best, false],
+          ["Deneme Sayısı", list.length, false],
+          ["Toplam Yanlış", totalY, false]
+        ].map(([lbl, val, highlight]) => `
+          <div class="${highlight ? 'vip-card-gold' : 'vip-card'} rounded-2xl p-4 relative overflow-hidden">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.16em] ${highlight ? 'gold-text' : 'muted-text'}">${lbl}</div>
+            <div class="text-xl sm:text-2xl font-semibold tabular ivory-text mt-1.5 leading-none">${val}</div>
+            ${highlight ? '<div class="absolute right-3 top-3 w-1.5 h-1.5 rounded-full bg-[#a8c8f0]"></div>' : ''}
           </div>
         `).join("");
 
@@ -603,38 +848,34 @@
         if (!state.draft[activeSub]) state.draft[activeSub] = { d: 0, y: 0 };
 
         main.innerHTML = `
-          <!-- SOL: SEÇMELİ AÇILIR DERS DOSYALARI (D/Y SIRASINA GÖRE) -->
-          <div class="lg:col-span-3 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
-            <h3 class="font-bold text-sm text-brand mb-3">Konu Bazlı Y/B (${et.name})</h3>
+          <!-- SOL: SEÇMELİ AÇILIR DERS DOSYALARI -->
+          <div class="lg:col-span-3 vip-card rounded-2xl p-4">
+            <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-3 leading-none">Konu Bazlı Y/B</h3>
             ${groupedTopics.length === 0
-              ? `<p class="text-xs text-white/60">Bu deneme dosyasında henüz konu bazlı yanlış/boş kaydı yok.</p>`
+              ? `<p class="text-xs muted-text">Bu deneme dosyasında henüz konu bazlı yanlış/boş kaydı yok.</p>`
               : `<div class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
                   ${groupedTopics.map(g => {
                     const isOpen = state.openTopicFolder === g.subId;
                     return `
-                      <div class="border ${isOpen ? 'border-brand' : 'border-zinc-800'} rounded-lg bg-black overflow-hidden">
-                        <button
-                          type="button"
-                          onclick="toggleTopicFolder('${g.subId}')"
-                          class="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-zinc-950 transition"
-                        >
+                      <div class="border ${isOpen ? 'border-[rgba(168,200,240,0.5)]' : 'border-[rgba(226,236,248,0.08)]'} rounded-xl bg-[#09111d] overflow-hidden">
+                        <button type="button" onclick="toggleTopicFolder('${g.subId}')" class="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-white/[0.03] transition">
                           <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-brand text-xs">${isOpen ? '▾' : '▸'}</span>
-                            <span class="text-xs font-bold text-brand truncate">${g.subName}</span>
+                            <span class="gold-text text-xs">${isOpen ? '▾' : '▸'}</span>
+                            <span class="text-xs font-semibold ivory-text truncate">${g.subName}</span>
                           </div>
                           <div class="flex gap-1 shrink-0 ml-2">
-                            <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-brand border border-brand text-[10px] font-bold">${g.totalY}Y</span>
-                            <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-white border border-zinc-700 text-[10px] font-bold">${g.totalB}B</span>
+                            <span class="px-1.5 py-0.5 rounded bg-[rgba(59,110,165,0.28)] gold-text border border-[rgba(168,200,240,0.3)] text-[10px] font-bold tabular">${g.totalY}Y</span>
+                            <span class="px-1.5 py-0.5 rounded bg-white/5 ivory-text border border-[rgba(226,236,248,0.14)] text-[10px] font-bold tabular">${g.totalB}B</span>
                           </div>
                         </button>
                         ${isOpen ? `
-                          <div class="px-2.5 pb-2.5 pt-1 space-y-1.5 border-t border-zinc-900">
+                          <div class="px-2.5 pb-2.5 pt-1 space-y-1.5 border-t border-[rgba(226,236,248,0.07)] anim-reveal">
                             ${g.items.map(t => `
-                              <div class="flex items-center justify-between text-xs p-1.5 rounded bg-zinc-950 border border-zinc-900">
-                                <span class="text-white pr-2">${t.name}</span>
-                                <div class="flex gap-1 shrink-0">
-                                  <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-brand border border-brand font-bold">${t.y}Y</span>
-                                  <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-white border border-zinc-700 font-bold">${t.b}B</span>
+                              <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-[#0d1624] border border-[rgba(226,236,248,0.06)]">
+                                <span class="ivory-text pr-2">${t.name}</span>
+                                <div class="flex gap-1 shrink-0 tabular">
+                                  <span class="px-1.5 py-0.5 rounded bg-[rgba(59,110,165,0.28)] gold-text font-bold">${t.y}Y</span>
+                                  <span class="px-1.5 py-0.5 rounded bg-white/5 ivory-text font-bold">${t.b}B</span>
                                 </div>
                               </div>
                             `).join("")}
@@ -649,18 +890,18 @@
 
           <!-- ORTA: DENEME GİRİŞİ + GEÇMİŞ -->
           <div class="lg:col-span-5 space-y-4">
-            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
-              <h3 class="font-bold text-sm text-brand mb-3">Yeni Deneme Girişi (${et.name})</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-                <input id="examNameInput" type="text" placeholder="Deneme adı (ör. Özdebir 1)" class="text-xs bg-black border border-zinc-700 text-white rounded-lg px-3 py-2 placeholder-zinc-500 focus:outline-none focus:border-brand" />
+            <div class="vip-card rounded-2xl p-4 sm:p-5">
+              <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-3 leading-none">Yeni Deneme Girişi</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                <input id="examNameInput" type="text" placeholder="Deneme adı (ör. Özdebir 1)" class="vip-input text-xs rounded-xl px-3.5 py-2.5" />
                 <div class="relative">
-                  <input id="examDateInput" type="date" value="${state.draftDate}" onfocus="state.showDatePresets=true;renderDatePresets()" onclick="state.showDatePresets=true;renderDatePresets()" onchange="state.draftDate=this.value" class="w-full text-xs bg-black border border-zinc-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:border-brand" />
-                  <div id="datePresets" class="${state.showDatePresets ? 'flex' : 'hidden'} flex-wrap gap-1 mt-1.5 p-1.5 rounded-lg bg-black border border-zinc-800">
-                    <button type="button" onclick="setQuickDate(0)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">Bugün</button>
-                    <button type="button" onclick="setQuickDate(1)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">Dün</button>
-                    <button type="button" onclick="setQuickDate(2)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">2 Gün Önce</button>
-                    <button type="button" onclick="setQuickDate(3)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">3 Gün Önce</button>
-                    <button type="button" onclick="setQuickDate(7)" class="text-[11px] px-2 py-1 rounded bg-zinc-900 text-white hover:border-brand border border-zinc-700">1 Hafta Önce</button>
+                  <input id="examDateInput" type="date" value="${state.draftDate}" onfocus="state.showDatePresets=true;renderDatePresets()" onclick="state.showDatePresets=true;renderDatePresets()" onchange="state.draftDate=this.value" class="vip-input w-full text-xs rounded-xl px-3.5 py-2.5 tabular" />
+                  <div id="datePresets" class="${state.showDatePresets ? 'flex' : 'hidden'} flex-wrap gap-1 mt-1.5 p-1.5 rounded-xl bg-[#070d16] border border-[rgba(226,236,248,0.1)]">
+                    <button type="button" onclick="setQuickDate(0)" class="btn-ghost text-[10.5px] px-2 py-1 rounded-lg">Bugün</button>
+                    <button type="button" onclick="setQuickDate(1)" class="btn-ghost text-[10.5px] px-2 py-1 rounded-lg">Dün</button>
+                    <button type="button" onclick="setQuickDate(2)" class="btn-ghost text-[10.5px] px-2 py-1 rounded-lg">2 Gün Önce</button>
+                    <button type="button" onclick="setQuickDate(3)" class="btn-ghost text-[10.5px] px-2 py-1 rounded-lg">3 Gün Önce</button>
+                    <button type="button" onclick="setQuickDate(7)" class="btn-ghost text-[10.5px] px-2 py-1 rounded-lg">1 Hafta Önce</button>
                   </div>
                 </div>
               </div>
@@ -672,46 +913,46 @@
                   const autoB = Math.max(0, s.max - cur.d - cur.y);
                   const net = calcNet(cur.d, cur.y);
                   return `
-                    <div class="bg-black p-2 rounded-lg border ${activeSub === sid ? 'border-brand' : 'border-zinc-800'}">
+                    <div class="bg-[#09111d] p-2.5 rounded-xl border ${activeSub === sid ? 'border-[rgba(168,200,240,0.55)]' : 'border-[rgba(226,236,248,0.08)]'}">
                       <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
-                        <div class="col-span-4 font-medium text-white cursor-pointer" onclick="setActiveTopicSub('${sid}')">${s.name} <span class="text-[10px] text-white/60">(${s.max}s)</span></div>
+                        <div class="col-span-4 font-medium ivory-text cursor-pointer" onclick="setActiveTopicSub('${sid}')">${s.name} <span class="text-[10px] muted-text">(${s.max}s)</span></div>
                         <div class="col-span-2">
-                          <button type="button" onclick="openWheel('${sid}','d')" class="w-full py-1.5 rounded font-bold border bg-zinc-950 text-white border-zinc-700 hover:border-brand active:bg-brand">${cur.d}D</button>
+                          <button type="button" onclick="openWheel('${sid}','d')" class="btn-ghost w-full py-1.5 rounded-lg font-bold tabular">${cur.d}D</button>
                         </div>
                         <div class="col-span-2">
-                          <button type="button" onclick="openWheel('${sid}','y')" class="w-full py-1.5 rounded font-bold border bg-zinc-950 text-brand border-brand hover:bg-zinc-900 active:bg-brand active:text-white">${cur.y}Y</button>
+                          <button type="button" onclick="openWheel('${sid}','y')" class="w-full py-1.5 rounded-lg font-bold tabular bg-[rgba(59,110,165,0.22)] gold-text border border-[rgba(168,200,240,0.35)] hover:bg-[rgba(59,110,165,0.35)] transition">${cur.y}Y</button>
                         </div>
-                        <div class="col-span-2 text-center text-white/70 font-semibold" title="Otomatik Boş (istatistiklere dahil değil)">${autoB}B</div>
-                        <div class="col-span-2 text-right font-bold text-brand">${net}N</div>
+                        <div class="col-span-2 text-center muted-text font-semibold tabular" title="Otomatik Boş">${autoB}B</div>
+                        <div class="col-span-2 text-right font-bold gold-text tabular">${net}N</div>
                       </div>
                     </div>
                   `;
                 }).join("")}
-                <div class="grid grid-cols-12 text-[10px] text-white/60 px-2 pt-0.5">
-                  <div class="col-span-4">Ders (Soru)</div>
+                <div class="grid grid-cols-12 text-[10px] muted-text px-2 pt-0.5 uppercase tracking-wider">
+                  <div class="col-span-4">Ders</div>
                   <div class="col-span-2 text-center">Doğru</div>
                   <div class="col-span-2 text-center">Yanlış</div>
-                  <div class="col-span-2 text-center">Boş (Oto)</div>
+                  <div class="col-span-2 text-center">Boş</div>
                   <div class="col-span-2 text-right">Net</div>
                 </div>
               </div>
-              <button onclick="saveExam()" class="mt-4 w-full bg-brand text-white text-sm font-semibold py-2.5 rounded-lg transition">Denemeyi Kaydet</button>
+              <button type="button" onclick="saveExam()" class="btn-gold mt-4 w-full text-xs sm:text-[13px] font-bold py-3 rounded-xl">Denemeyi Kaydet</button>
             </div>
 
-            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
-              <h3 class="font-bold text-sm text-brand mb-3">Geçmiş Denemeler</h3>
+            <div class="vip-card rounded-2xl p-4 sm:p-5">
+              <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-3 leading-none">Geçmiş Denemeler</h3>
               ${list.length === 0
-                ? `<p class="text-xs text-white/60">Bu dosyada henüz deneme kaydı yok.</p>`
+                ? `<p class="text-xs muted-text">Bu dosyada henüz deneme kaydı yok.</p>`
                 : `<div class="space-y-2">
                     ${list.map(e => `
-                      <div class="flex items-center justify-between p-2.5 rounded-lg bg-black border border-zinc-800 text-xs">
+                      <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#09111d] border border-[rgba(226,236,248,0.08)] text-xs">
                         <div>
-                          <div class="font-bold text-white">${e.name}</div>
-                          <div class="text-[11px] text-white/60">${e.date} • ${e.totalD}D / ${e.totalY}Y</div>
+                          <div class="font-semibold ivory-text">${e.name}</div>
+                          <div class="text-[11px] muted-text tabular">${e.date} • ${e.totalD}D / ${e.totalY}Y</div>
                         </div>
                         <div class="flex items-center gap-3">
-                          <span class="font-bold text-sm text-brand">${e.totalNet.toFixed(2)} Net</span>
-                          <button onclick="deleteExam('${e.id}')" class="text-white/60 hover:text-brand font-bold">✕</button>
+                          <span class="font-bold text-sm gold-text tabular">${e.totalNet.toFixed(2)} Net</span>
+                          <button type="button" onclick="deleteExam('${e.id}')" class="w-7 h-7 rounded-lg hover:bg-white/5 muted-text hover:text-[#f1f6fc]">✕</button>
                         </div>
                       </div>
                     `).join("")}
@@ -721,11 +962,11 @@
           </div>
 
           <!-- SAĞ: KONU SEÇİMİ -->
-          <div class="lg:col-span-4 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
-            <h3 class="font-bold text-sm text-brand mb-2">Yanlış / Boş Konu Seçimi</h3>
-            <div class="flex flex-wrap gap-1 mb-3">
+          <div class="lg:col-span-4 vip-card rounded-2xl p-4">
+            <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-2.5 leading-none">Yanlış / Boş Konu Seçimi</h3>
+            <div class="flex flex-wrap gap-1.5 mb-3">
               ${et.subs.map(sid => `
-                <button onclick="setActiveTopicSub('${sid}')" class="text-[11px] px-2 py-1 rounded-md font-medium border ${activeSub === sid ? 'bg-brand text-white border-brand' : 'bg-black text-white border-zinc-700 hover:bg-zinc-900'}">${getSub(sid).name.replace('TYT ','').replace('AYT ','')}</button>
+                <button type="button" onclick="setActiveTopicSub('${sid}')" class="text-[11px] px-2.5 py-1 rounded-lg font-medium transition ${activeSub === sid ? 'btn-burgundy' : 'btn-ghost'}">${getSub(sid).name.replace('TYT ','').replace('AYT ','')}</button>
               `).join("")}
             </div>
             <div class="space-y-1.5 max-h-[540px] overflow-y-auto pr-1">
@@ -733,12 +974,12 @@
                 const tv = (state.draftTopics[activeSub] && state.draftTopics[activeSub][t]) || { y: 0, b: 0 };
                 const esc = t.replace(/'/g, "\\'");
                 return `
-                  <div class="flex items-center justify-between text-xs p-1.5 rounded-lg border border-zinc-800 bg-black">
-                    <span class="text-white pr-2 leading-snug">${t}</span>
-                    <div class="flex items-center gap-1 shrink-0">
-                      <button onclick="adjTopic('${activeSub}','${esc}','y',1)" class="px-1.5 py-0.5 rounded bg-zinc-950 text-brand border border-brand font-bold">+Y${tv.y ? ' ('+tv.y+')' : ''}</button>
-                      <button onclick="adjTopic('${activeSub}','${esc}','b',1)" class="px-1.5 py-0.5 rounded bg-zinc-950 text-white border border-zinc-700 font-bold">+B${tv.b ? ' ('+tv.b+')' : ''}</button>
-                      ${(tv.y || tv.b) ? `<button onclick="resetTopic('${activeSub}','${esc}')" class="text-white/60 hover:text-white px-1">↺</button>` : ''}
+                  <div class="flex items-center justify-between text-xs p-2 rounded-xl border border-[rgba(226,236,248,0.07)] bg-[#09111d]">
+                    <span class="ivory-text pr-2 leading-snug">${t}</span>
+                    <div class="flex items-center gap-1 shrink-0 tabular">
+                      <button type="button" onclick="adjTopic('${activeSub}','${esc}','y',1)" class="px-2 py-1 rounded-lg bg-[rgba(59,110,165,0.24)] gold-text border border-[rgba(168,200,240,0.3)] font-bold">+Y${tv.y ? ' ('+tv.y+')' : ''}</button>
+                      <button type="button" onclick="adjTopic('${activeSub}','${esc}','b',1)" class="px-2 py-1 rounded-lg bg-white/5 ivory-text border border-[rgba(226,236,248,0.14)] font-bold">+B${tv.b ? ' ('+tv.b+')' : ''}</button>
+                      ${(tv.y || tv.b) ? `<button type="button" onclick="resetTopic('${activeSub}','${esc}')" class="muted-text hover:text-[#f1f6fc] px-1">↺</button>` : ''}
                     </div>
                   </div>
                 `;
@@ -760,46 +1001,50 @@
         const groupedTopics = getGroupedTopics(state.exams, [s.id]);
 
         statsGrid.innerHTML = [
-          ["Genel Ort. Net", avg], ["Son Net", last], ["En Yüksek", best],
-          ["Toplam Kayıt", entries.length], ["Toplam Yanlış", totalY]
-        ].map(([lbl, val]) => `
-          <div class="p-3 rounded-xl border border-zinc-800 bg-zinc-950">
-            <div class="text-[11px] font-semibold text-brand">${lbl}</div>
-            <div class="text-xl font-bold text-white mt-0.5">${val}</div>
+          ["Genel Ort. Net", avg, true],
+          ["Son Net", last, false],
+          ["En Yüksek", best, false],
+          ["Toplam Kayıt", entries.length, false],
+          ["Toplam Yanlış", totalY, false]
+        ].map(([lbl, val, highlight]) => `
+          <div class="${highlight ? 'vip-card-gold' : 'vip-card'} rounded-2xl p-4 relative overflow-hidden">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.16em] ${highlight ? 'gold-text' : 'muted-text'}">${lbl}</div>
+            <div class="text-xl sm:text-2xl font-semibold tabular ivory-text mt-1.5 leading-none">${val}</div>
+            ${highlight ? '<div class="absolute right-3 top-3 w-1.5 h-1.5 rounded-full bg-[#a8c8f0]"></div>' : ''}
           </div>
         `).join("");
 
         const items = groupedTopics[0]?.items || [];
         main.innerHTML = `
-          <div class="lg:col-span-6 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
-            <h3 class="font-bold text-sm text-brand mb-3">${s.name} Genel Konu Bazlı Y/B (En Çok Yanlış → En Az)</h3>
+          <div class="lg:col-span-6 vip-card rounded-2xl p-4 sm:p-5">
+            <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-3 leading-none">${s.name} Konu Bazlı Y/B</h3>
             ${items.length === 0
-              ? `<p class="text-xs text-white/60">Bu derse ait henüz konu bazlı yanlış/boş kaydı yok.</p>`
+              ? `<p class="text-xs muted-text">Bu derse ait henüz konu bazlı yanlış/boş kaydı yok.</p>`
               : `<div class="space-y-2">
                   ${items.map(t => `
-                    <div class="flex items-center justify-between text-xs p-2.5 rounded-lg bg-black border border-zinc-800">
-                      <span class="font-medium text-white">${t.name}</span>
-                      <div class="flex gap-1.5">
-                        <span class="px-2 py-0.5 rounded bg-zinc-950 text-brand border border-brand font-bold">${t.y} Yanlış</span>
-                        <span class="px-2 py-0.5 rounded bg-zinc-950 text-white border border-zinc-700 font-bold">${t.b} Boş</span>
+                    <div class="flex items-center justify-between text-xs p-3 rounded-xl bg-[#09111d] border border-[rgba(226,236,248,0.08)]">
+                      <span class="font-medium ivory-text">${t.name}</span>
+                      <div class="flex gap-1.5 tabular">
+                        <span class="px-2 py-0.5 rounded bg-[rgba(59,110,165,0.28)] gold-text border border-[rgba(168,200,240,0.3)] font-bold">${t.y} Yanlış</span>
+                        <span class="px-2 py-0.5 rounded bg-white/5 ivory-text border border-[rgba(226,236,248,0.14)] font-bold">${t.b} Boş</span>
                       </div>
                     </div>
                   `).join("")}
                 </div>`
             }
           </div>
-          <div class="lg:col-span-6 bg-zinc-950 border border-zinc-800 rounded-xl p-4">
-            <h3 class="font-bold text-sm text-brand mb-3">Bu Dersin Tüm Deneme Geçmişi</h3>
+          <div class="lg:col-span-6 vip-card rounded-2xl p-4 sm:p-5">
+            <h3 class="font-serif-luxury text-xl font-semibold gold-text mb-3 leading-none">Bu Dersin Tüm Deneme Geçmişi</h3>
             ${entries.length === 0
-              ? `<p class="text-xs text-white/60">Henüz kayıt bulunmuyor.</p>`
+              ? `<p class="text-xs muted-text">Henüz kayıt bulunmuyor.</p>`
               : `<div class="space-y-2">
                   ${entries.map(e => `
-                    <div class="flex items-center justify-between text-xs p-2.5 rounded-lg bg-black border border-zinc-800">
+                    <div class="flex items-center justify-between text-xs p-3 rounded-xl bg-[#09111d] border border-[rgba(226,236,248,0.08)]">
                       <div>
-                        <div class="font-bold text-white">${e.examName}</div>
-                        <div class="text-[11px] text-white/60">${e.date} • ${e.d}D / ${e.y}Y</div>
+                        <div class="font-semibold ivory-text">${e.examName}</div>
+                        <div class="text-[11px] muted-text tabular">${e.date} • ${e.d}D / ${e.y}Y</div>
                       </div>
-                      <span class="font-bold text-sm text-brand">${e.net.toFixed(2)} Net</span>
+                      <span class="font-bold text-sm gold-text tabular">${e.net.toFixed(2)} Net</span>
                     </div>
                   `).join("")}
                 </div>`
@@ -830,8 +1075,8 @@
 
     function saveExam() {
       const et = getExamType(state.activeId);
-      const name = document.getElementById("examNameInput").value.trim() || `${et.name} #${state.exams.filter(e=>e.type===et.id).length + 1}`;
-      const date = document.getElementById("examDateInput").value || state.draftDate;
+      const name = (document.getElementById("examNameInput")?.value || "").trim() || `${et.name} #${state.exams.filter(e => e.type === et.id).length + 1}`;
+      const date = (document.getElementById("examDateInput")?.value) || state.draftDate;
       const subjects = {};
       let totalD = 0, totalY = 0, totalNet = 0;
 
@@ -857,41 +1102,77 @@
       state.wheel = null;
       et.subs.forEach(s => { state.draft[s] = { d: 0, y: 0 }; state.draftTopics[s] = {}; });
       render();
+      showToast("Deneme kaydedildi.");
     }
 
     function deleteExam(id) {
       state.exams = state.exams.filter(e => e.id !== id);
       save();
       render();
+      showToast("Deneme silindi.");
+    }
+
+    function saveStudyLog() {
+      const date = (document.getElementById("studyDateInput")?.value) || state.studyDraftDate;
+      const h = Math.max(0, parseInt(document.getElementById("studyHoursInput")?.value || "0", 10) || 0);
+      const m = Math.max(0, parseInt(document.getElementById("studyMinutesInput")?.value || "0", 10) || 0);
+      const note = (document.getElementById("studyNoteInput")?.value || "").trim();
+      const minutes = h * 60 + m;
+      if (minutes <= 0) {
+        showToast("Lütfen 0'dan büyük bir süre gir.");
+        return;
+      }
+      state.studyLogs.unshift({
+        id: Date.now().toString(),
+        date, minutes, note
+      });
+      save();
+      renderStatsAndMain();
+      showToast("Çalışma saati kaydedildi.");
+    }
+
+    function deleteStudyLog(id) {
+      state.studyLogs = state.studyLogs.filter(l => l.id !== id);
+      save();
+      renderStatsAndMain();
+      showToast("Çalışma kaydı silindi.");
     }
 
     function renderAI() {
       const box = document.getElementById("aiMessages");
       box.innerHTML = state.messages.map(m => `
         <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
-          <div class="max-w-[90%] rounded-xl px-3 py-2 whitespace-pre-line ${m.role === 'user' ? 'bg-brand text-white' : 'bg-zinc-950 border border-zinc-800 text-white'}">${m.text}</div>
+          <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 whitespace-pre-line ${m.role === 'user' ? 'bg-[rgba(59,110,165,0.34)] border border-[rgba(168,200,240,0.32)] ivory-text' : 'bg-[#101a2a] border border-[rgba(226,236,248,0.1)] ivory-text/95'}">${m.text}</div>
         </div>
       `).join("");
       box.scrollTop = box.scrollHeight;
     }
 
     function buildDataContext() {
-      if (!state.exams.length) return "Öğrencinin henüz kayıtlı denemesi yok.";
+      const totalStudyMin = state.studyLogs.reduce((a, l) => a + l.minutes, 0);
       const averages = EXAM_TYPES.map(et => {
         const list = state.exams.filter(e => e.type === et.id);
         if (!list.length) return null;
         return `${et.name}: ${(list.reduce((a, b) => a + b.totalNet, 0) / list.length).toFixed(2)} ort (${list.length} deneme)`;
       }).filter(Boolean).join(", ");
       const groups = getGroupedTopics(state.exams).flatMap(g => g.items.map(t => `${g.subName} - ${t.name} (${t.y}Y, ${t.b}B)`)).slice(0, 12);
-      return `Toplam ${state.exams.length} deneme. Ortalamalar: ${averages}. Konu bazlı işaretlenenler: ${groups.join("; ") || "yok"}.`;
+      return `Toplam ${state.exams.length} deneme. Toplam çalışma süresi: ${fmtDur(totalStudyMin)}. Ortalamalar: ${averages || "yok"}. Konu bazlı: ${groups.join("; ") || "yok"}.`;
     }
 
     function generateLocalReply(q) {
       const ql = q.toLowerCase();
-      const all = getGroupedTopics(state.exams).flatMap(g => g.items.map(t => ({ ...t, name: `${g.subName} • ${t.name}` }))).sort((a,b) => b.y - a.y);
+      if (/^(selam|merhaba|slm|mrb|hey|günaydın|iyi akşamlar|iyi geceler)/.test(ql)) {
+        return "Merhaba! YKS Deneme Günlüğü ve Çalışma Saatlerin hakkında neye bakmamı istersin? Net ortalamaların, en çok yanlış yaptığın konular veya haftalık plan için hazırım.";
+      }
+      if (ql.includes("saat") || ql.includes("çalışma") || ql.includes("süre")) {
+        const totalMin = state.studyLogs.reduce((a, l) => a + l.minutes, 0);
+        if (!totalMin) return "Henüz çalışma saati kaydın yok. Sol alttaki 3 çizgi menüden 'Çalışma Saatleri' bölümüne girip ilk kaydını ekleyebilirsin.";
+        return `Şu ana kadar toplam ${fmtDur(totalMin)} (${state.studyLogs.length} kayıt) çalışma eklemişsin.`;
+      }
+      const all = getGroupedTopics(state.exams).flatMap(g => g.items.map(t => ({ ...t, name: `${g.subName} • ${t.name}` }))).sort((a, b) => b.y - a.y);
       if (ql.includes("konu") || ql.includes("yanlış") || ql.includes("boş")) {
         if (!all.length) return "Henüz konu bazlı yanlış/boş kaydı yok.";
-        return "En çok yanlış/boş yapılan konular:\n" + all.slice(0, 5).map((t, i) => `${i+1}. ${t.name}: ${t.y}Y, ${t.b}B`).join("\n");
+        return "En çok yanlış/boş yapılan konular:\n" + all.slice(0, 5).map((t, i) => `${i + 1}. ${t.name}: ${t.y}Y, ${t.b}B`).join("\n");
       }
       if (ql.includes("ortalama") || ql.includes("net")) {
         const lines = EXAM_TYPES.map(et => {
@@ -901,12 +1182,19 @@
         }).filter(Boolean);
         return lines.length ? "Ortalamaların:\n" + lines.join("\n") : "Henüz deneme kaydın yok.";
       }
-      return "Yerel moddayım; keyfi sorular ve derin düşünce üretimi için ⚙️ ikonundan Gemini API anahtarı ekleyebilirsin.";
+      if (ql.includes("plan") || ql.includes("program")) {
+        if (!all.length) return "Öneri: Haftalık program için önce en az 1 deneme ve yanlış konu işaretle; o zamana kadar günlük 2-3 saat düzenli paragraf + problem + alan dersi tekrar et.";
+        return "Bu hafta öncelik vereceğin 3 konu:\n" + all.slice(0, 3).map((t, i) => `${i + 1}. ${t.name} (${t.y}Y)`).join("\n") + "\n\nHer gün 45 dk konu tekrarı + 2 test çözüm planla.";
+      }
+      if (ql.includes("motivasyon") || ql.includes("yoruldum") || ql.includes("bıktım")) {
+        return "Zorlandığın günlerde bile küçük bir adım atmak büyük fark yaratır. Bugün sadece 30 dakikalık bir çalışma kaydı ekleyip dinlenmeye geçebilirsin.";
+      }
+      return "Yerel moddayım: net ortalamalarını, en çok yanlış konularını, çalışma saatlerini veya haftalık planını analiz edebilirim. Sınırsız sohbet için sağ üstteki ⚙️ simgesinden Gemini API anahtarı ekleyebilirsin.";
     }
 
     async function callGeminiAPI(prompt) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-      const systemText = `Sen Türkçe konuşan, samimi ve çok yönlü bir yapay zeka asistanısın. Hem keyfi sorulara cevap verebilirsin hem de aşağıdaki YKS verilerini analiz edebilirsin.\n\nYKS Verileri:\n${buildDataContext()}`;
+      const systemText = `Sen Türkçe konuşan, samimi ve çok yönlü bir yapay zeka asistanısın. Hem genel sorulara cevap verebilirsin hem de aşağıdaki YKS verilerini analiz edebilirsin.\n\nYKS Verileri:\n${buildDataContext()}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -920,7 +1208,10 @@
       return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Yanıt alınamadı.";
     }
 
-    function askQuick(text) { document.getElementById("aiInput").value = text; handleAIChat(new Event("submit")); }
+    function askQuick(text) {
+      document.getElementById("aiInput").value = text;
+      handleAIChat(new Event("submit"));
+    }
 
     async function handleAIChat(e) {
       e.preventDefault();
@@ -939,7 +1230,10 @@
           state.messages[state.messages.length - 1] = { role: "ai", text: await callGeminiAPI(text) };
         } catch (err) {
           state.messages[state.messages.length - 1] = { role: "ai", text: `Hata: ${err.message}` };
-        } finally { btn.disabled = false; renderAI(); }
+        } finally {
+          btn.disabled = false;
+          renderAI();
+        }
       } else {
         state.messages.push({ role: "ai", text: generateLocalReply(text) });
         renderAI();
@@ -947,11 +1241,13 @@
     }
 
     function exportData() {
-      const blob = new Blob([JSON.stringify(state.exams, null, 2)], { type: "application/json" });
+      const payload = { exams: state.exams, studyLogs: state.studyLogs };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "yks-deneme-gunlugu-yedek.json";
       a.click();
+      showToast("Yedek indirildi.");
     }
 
     function importData(e) {
@@ -959,12 +1255,167 @@
       if (!file) return;
       const r = new FileReader();
       r.onload = () => {
-        try { state.exams = JSON.parse(r.result); save(); render(); } catch { alert("Geçersiz yedek dosyası."); }
+        try {
+          const parsed = JSON.parse(r.result);
+          if (Array.isArray(parsed)) {
+            state.exams = parsed;
+          } else {
+            state.exams = parsed.exams || [];
+            state.studyLogs = parsed.studyLogs || [];
+          }
+          save();
+          render();
+          showToast("Yedek başarıyla yüklendi.");
+        } catch {
+          showToast("Geçersiz yedek dosyası.");
+        }
       };
       r.readAsText(file);
     }
 
-    function render() { renderMenus(); renderStatsAndMain(); renderAI(); updateApiLabel(); }
+    function render() {
+      renderMenus();
+      renderStatsAndMain();
+      renderAI();
+      updateApiLabel();
+    }
+
+    // ---------- ARKA PLAN KAR YAĞIŞI (SCROLL PARALLAX) ----------
+    (function initShimmerCanvas() {
+      const canvas = document.getElementById("shimmerCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let width = 0, height = 0, dpr = 1;
+      let particles = [];
+      let rafId = null;
+      let lastScrollY = window.scrollY || 0;
+      let scrollVelocity = 0;
+
+      const palette = [
+        { r: 255, g: 255, b: 255, weight: 0.56 },
+        { r: 214, g: 232, b: 252, weight: 0.28 },
+        { r: 168, g: 200, b: 240, weight: 0.16 }
+      ];
+
+      function pickColor() {
+        const roll = Math.random();
+        let sum = 0;
+        for (const c of palette) {
+          sum += c.weight;
+          if (roll <= sum) return c;
+        }
+        return palette[0];
+      }
+
+      function createParticle(randomY = true) {
+        const c = pickColor();
+        const isSparkle = Math.random() < 0.18;
+        const depth = Math.random() * 0.85 + 0.3;
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -14,
+          r: (isSparkle ? Math.random() * 2.1 + 1.15 : Math.random() * 1.9 + 0.6) * (0.7 + depth * 0.45),
+          vx: (Math.random() - 0.5) * 0.45 * depth,
+          vy: (Math.random() * 0.72 + 0.28) * depth,
+          depth,
+          alphaBase: isSparkle ? Math.random() * 0.5 + 0.32 : Math.random() * 0.4 + 0.18,
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: Math.random() * 0.025 + 0.01,
+          color: c,
+          isSparkle
+        };
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = Math.max(130, Math.min(260, Math.floor((width * height) / 5400)));
+        if (particles.length === 0) {
+          particles = Array.from({ length: targetCount }, () => createParticle(true));
+        } else if (particles.length < targetCount) {
+          while (particles.length < targetCount) particles.push(createParticle(true));
+        } else {
+          particles.length = targetCount;
+        }
+      }
+
+      function onScroll() {
+        const currentY = window.scrollY || 0;
+        const delta = currentY - lastScrollY;
+        lastScrollY = currentY;
+        scrollVelocity = Math.max(-28, Math.min(28, scrollVelocity + delta * 0.35));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        scrollVelocity *= 0.9;
+        if (Math.abs(scrollVelocity) < 0.01) scrollVelocity = 0;
+
+        const g1 = ctx.createRadialGradient(width * 0.5, height * 0.04, 0, width * 0.5, height * 0.04, Math.max(width, height) * 0.62);
+        g1.addColorStop(0, "rgba(168, 200, 240, 0.11)");
+        g1.addColorStop(1, "rgba(7, 11, 18, 0)");
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx + Math.sin(p.phase * 0.7) * 0.25 * p.depth;
+          p.y += p.vy - scrollVelocity * p.depth * 0.36;
+          p.phase += p.twinkleSpeed;
+
+          if (p.y > height + 16) { p.y = -12; p.x = Math.random() * width; }
+          else if (p.y < -16) { p.y = height + 12; p.x = Math.random() * width; }
+          if (p.x < -16) p.x = width + 10;
+          if (p.x > width + 16) p.x = -10;
+
+          const twinkle = 0.65 + 0.35 * Math.sin(p.phase);
+          const alpha = Math.min(0.95, p.alphaBase * twinkle + Math.abs(scrollVelocity) * 0.005 * p.depth);
+
+          if (p.r > 1.5) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${(alpha * 0.18).toFixed(3)})`;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+
+          if (p.isSparkle && alpha > 0.3) {
+            const len = p.r * 2.6;
+            ctx.strokeStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${(alpha * 0.5).toFixed(3)})`;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(p.x - len, p.y);
+            ctx.lineTo(p.x + len, p.y);
+            ctx.moveTo(p.x, p.y - len);
+            ctx.lineTo(p.x, p.y + len);
+            ctx.stroke();
+          }
+        }
+
+        rafId = requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize, { passive: true });
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("load", () => {
+        resize();
+        if (!rafId) draw();
+      });
+
+      if (document.readyState === "complete") {
+        resize();
+        draw();
+      }
+    })();
 
     state.activeTopicSub = EXAM_TYPES[0].subs[0];
     EXAM_TYPES[0].subs.forEach(s => { state.draft[s] = { d: 0, y: 0 }; state.draftTopics[s] = {}; });
